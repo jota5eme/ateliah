@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreClientRequest;
+use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
 
 class ClientController extends Controller
@@ -12,23 +13,10 @@ class ClientController extends Controller
         return view('clientes.cadastrar_clientes');
     }
 
-
-    public function store(Request $request)
+    public function store(StoreClientRequest $request)
     {
-        // Validação dos dados do cliente
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'cpf' => 'required|string|max:14|unique:clients,cpf',
-            'email' => 'required|string|email|max:255',
-            'telefone' => 'required|string|max:15',
-            'endereco' => 'required|string|max:255',
-            'cidade' => 'required|string|max:100',
-            'estado' => 'required|string|max:100',
-            'cep' => 'required|string|max:10',
-        ]);
-
         // Criação do cliente
-        $client = new Client();
+        $client = new Client;
         $client->name = $request->name;
         $client->cpf = $request->cpf;
         $client->email = $request->email;
@@ -42,7 +30,6 @@ class ClientController extends Controller
         return redirect()->route('dashboard.clientes')->with('success', 'Cliente cadastrado com sucesso!');
     }
 
-
     public function ativar(Client $cliente)
     {
         $cliente->ativo = true;
@@ -50,9 +37,6 @@ class ClientController extends Controller
 
         return redirect()->route('clientes.index')->with('success', 'Cliente ativado com sucesso!');
     }
-
-
-
 
     public function inativar(Client $cliente)
     {
@@ -62,31 +46,15 @@ class ClientController extends Controller
         return redirect()->route('clientes.index')->with('success', 'Cliente inativado com sucesso!');
     }
 
-
     public function edit(Client $cliente)
     {
         return view('clientes.editar_clientes', [
-            'cliente' => $cliente
+            'cliente' => $cliente,
         ]);
     }
 
-
-
-    
-    public function update(Request $request, Client $cliente)
+    public function update(UpdateClientRequest $request, Client $cliente)
     {
-        // Validação dos dados do cliente
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'cpf' => 'required|string|max:14|unique:clients,cpf,' . $cliente->id,
-            'email' => 'required|string|email|max:255',
-            'telefone' => 'required|string|max:15',
-            'endereco' => 'required|string|max:255',
-            'cidade' => 'required|string|max:100',
-            'estado' => 'required|string|max:100',
-            'cep' => 'required|string|max:10',
-        ]);
-
         // Atualização do cliente
         $cliente->name = $request->name;
         $cliente->cpf = $request->cpf;
@@ -103,12 +71,10 @@ class ClientController extends Controller
         return redirect()->route('dashboard.clientes')->with('success', 'Cliente atualizado com sucesso!');
     }
 
-    
-
     public function excluirCliente(Client $cliente)
     {
         return view('clientes.excluir_clientes', [
-            'cliente' => $cliente
+            'cliente' => $cliente,
         ]);
     }
 
@@ -119,8 +85,4 @@ class ClientController extends Controller
         return redirect()->route('dashboard.clientes')
             ->with('success', 'Cliente excluído com sucesso!');
     }
-
-
-
-    
 }

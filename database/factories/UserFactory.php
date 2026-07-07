@@ -25,10 +25,17 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'usuario' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'cpf' => fake()->unique()->numerify('###.###.###-##'),
+            'telefone' => fake()->numerify('(##) #####-####'),
+            'nivel_acesso' => fake()->randomElement(['funcionario', 'gerente', 'administrador']),
+            'cargo' => fake()->jobTitle(),
+            'departamento' => fake()->randomElement(['Atendimento', 'Costura', 'Administrativo']),
+            'data_admissao' => fake()->dateTimeBetween('-3 years', 'now'),
         ];
     }
 

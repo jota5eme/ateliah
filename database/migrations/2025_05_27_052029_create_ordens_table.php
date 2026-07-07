@@ -23,7 +23,7 @@ return new class extends Migration
                 'aguardando_aprovacao',
                 'pronta_retirada',
                 'finalizada',
-                'cancelada'
+                'cancelada',
             ])->default('aberta');
             $table->decimal('valor_total', 10, 2);
             $table->decimal('sinal_adiantamento', 10, 2)->nullable();
@@ -34,7 +34,7 @@ return new class extends Migration
                 'cartao_credito',
                 'pix',
                 'transferencia',
-                'nao_aplicavel'
+                'nao_aplicavel',
             ])->nullable();
             $table->text('observacoes')->nullable();
             $table->timestamps();

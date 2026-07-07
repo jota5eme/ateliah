@@ -10,12 +10,6 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
       },
-    },
-  },
-  plugins: [],
-
-    theme: {
-    extend: {
       colors: {
         primary: '#6C4AB6',
         secondary: '#D8CFC4',
@@ -27,6 +21,5 @@ export default {
       },
     },
   },
+  plugins: [],
 }
-// tailwind.config.js
-

@@ -28,7 +28,7 @@ class AuthController extends Controller
         // Autenticação com 'name' ao invés de 'email'
         if (Auth::attempt(['usuario' => $credentials['usuario'], 'password' => $credentials['password']])) {
             $request->session()->regenerate();
-            
+
             return redirect()->intended(route('dashboard.index'));
         }
 
@@ -45,10 +45,10 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
-        
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
+
         return redirect('/');
     }
 }

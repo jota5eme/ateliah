@@ -152,7 +152,7 @@
                                                         </div>
                                                         <div class="os-actions space-x-1">
 
-                                                            <a href="{{-- route('ordens_servicos.show', $ordem->id) --}}"
+                                                            <a href="{{ route('ordens_servicos.show', $ordem->id) }}"
                                                                 class="text-blue-600 hover:text-blue-800"
                                                                 title="Ver Detalhes"><i class="fas fa-eye"></i></a>
 

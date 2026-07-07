@@ -1,17 +1,21 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
-    const NIVEL_ADMINISTRADOR = 'administrador';
-    const NIVEL_GERENTE = 'gerente';
-    const NIVEL_FUNCIONARIO = 'funcionario';
+    use HasFactory, Notifiable, SoftDeletes;
 
+    const NIVEL_ADMINISTRADOR = 'administrador';
+
+    const NIVEL_GERENTE = 'gerente';
+
+    const NIVEL_FUNCIONARIO = 'funcionario';
 
     protected $fillable = [
         'name',
@@ -28,11 +32,11 @@ class User extends Authenticatable
         'cargo',
         'departamento',
         'data_admissao',
-        'salario',        
+        'salario',
         'nivel_acesso',
         'photo',
         'usuario',
-        
+
     ];
 
     protected $hidden = [
@@ -47,6 +51,7 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
     public function username()
     {
         return 'usuario';
@@ -67,7 +72,4 @@ class User extends Authenticatable
     {
         return in_array($this->nivel_acesso, [self::NIVEL_ADMINISTRADOR, self::NIVEL_GERENTE]);
     }
-
-
-
 }

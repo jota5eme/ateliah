@@ -1,13 +1,14 @@
 <?php
+
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Ordem;
 
 class ItemServico extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'itemservicos';
 
@@ -16,8 +17,8 @@ class ItemServico extends Model
         'descricao',
         'tipo_servico',
         'quantidade',
-        'valor_unitario',        
-        'medidas'
+        'valor_unitario',
+        'medidas',
     ];
 
     public function ordem()

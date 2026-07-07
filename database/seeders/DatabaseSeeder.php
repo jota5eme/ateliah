@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Database\Seeders\AdminUserSeeder;
 use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
@@ -18,14 +17,15 @@ class DatabaseSeeder extends Seeder
 
         try {
             $this->call([
-                AdminUserSeeder::class
+                AdminUserSeeder::class,
+                DevDataSeeder::class,
             ]);
 
             DB::commit();
             echo "Todos os seeders foram executados com sucesso!\n";
         } catch (\Exception $e) {
             DB::rollBack();
-            echo "Erro ao executar os seeders: " . $e->getMessage() . "\n";
+            echo 'Erro ao executar os seeders: '.$e->getMessage()."\n";
         }
     }
 }

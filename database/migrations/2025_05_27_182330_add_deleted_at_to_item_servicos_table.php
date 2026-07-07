@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('itemservicos', function (Blueprint $table) {
-            if (!Schema::hasColumn('itemservicos', 'deleted_at')) { // Verifica se a coluna já não existe
+            if (! Schema::hasColumn('itemservicos', 'deleted_at')) { // Verifica se a coluna já não existe
                 $table->softDeletes(); // Isso adiciona uma coluna `deleted_at` nullable timestamp
             }
         });

@@ -18,7 +18,7 @@ return new class extends Migration
                 'confeccao',
                 'reparo',
                 'customizacao',
-                'outro'
+                'outro',
             ]);
             $table->integer('quantidade');
             $table->decimal('valor_unitario', 10, 2);

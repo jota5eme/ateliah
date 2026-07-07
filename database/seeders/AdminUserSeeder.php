@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AdminUserSeeder extends Seeder
 {
@@ -15,7 +15,7 @@ class AdminUserSeeder extends Seeder
             DB::beginTransaction();
 
             // Verifica se já existe um admin
-            if (!User::where('usuario', 'admin')->exists()) {
+            if (! User::where('usuario', 'admin')->exists()) {
                 User::create([
                     'name' => 'Administrador',
                     'usuario' => 'admin',
@@ -40,7 +40,7 @@ class AdminUserSeeder extends Seeder
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
-            echo "Erro ao criar usuário administrador: " . $e->getMessage() . "\n";
+            echo 'Erro ao criar usuário administrador: '.$e->getMessage()."\n";
         }
     }
 }
