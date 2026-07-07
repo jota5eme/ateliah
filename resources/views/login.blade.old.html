@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Ateliah - Login</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body 
+    style="background-image: url('{{ Vite::asset('resources/img/login.png') }}');"
+    class="bg-cover bg-center bg-no-repeat min-h-screen">
+    
+    <!-- Overlay gradiente para melhor contraste -->
+    <div class="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60"></div>
+    
+    <div class="relative flex items-center justify-center min-h-screen px-4 py-8">
+        <!-- Card principal com glassmorphism -->
+        <div class="w-full max-w-md">
+            <!-- Container do card com efeito glass -->
+            <div class="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl shadow-2xl p-8 transition-all duration-300 hover:shadow-3xl hover:bg-white/15">
+                
+                <!-- Logo -->
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <img src="{{ asset('img/logo.svg') }}" 
+                             alt="Logo Ateliah - Sistema de Gerenciamento" 
+                             class="w-32 h-32 md:w-40 md:h-40 drop-shadow-2xl">
+                        <!-- Glow effect atrás da logo -->
+                        <div class="absolute inset-0 w-32 h-32 md:w-40 md:h-40 bg-white/20 rounded-full blur-3xl -z-10"></div>
+                    </div>
+                </div>
+                
+                <!-- Título -->
+                <div class="text-center mb-8">
+                    <h1 class="text-2xl font-bold text-white mb-2 drop-shadow-lg">Bem-vindo</h1>
+                    <p class="text-white/80 text-sm">Faça login para acessar o sistema</p>
+                </div>
+                
+                <!-- Mensagens de erro -->
+                @if ($errors->any())
+                    <div class="mb-6 p-4 bg-red-500/20 backdrop-blur-sm border border-red-400/30 text-red-100 rounded-xl">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            <span class="font-medium">Erro no login</span>
+                        </div>
+                        <ul class="text-sm space-y-1">
+                            @foreach ($errors->all() as $error)
+                                <li class="flex items-center">
+                                    <i class="fas fa-circle text-xs mr-2 opacity-60"></i>
+                                    {{ $error }}
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                
+                <!-- Formulário -->
+                <form method="POST" action="{{ route('login') }}" class="space-y-6">
+                    @csrf
+                    
+                    <!-- Campo Nome -->
+                    <div class="space-y-2">
+                        <label for="nome" class="block text-sm font-medium text-white/90 ml-1">
+                            <i class="fas fa-user mr-2 opacity-80"></i>Nome
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="nome" 
+                                name="nome" 
+                                autocomplete="username"
+                                value="{{ old('nome') }}" 
+                                class="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-transparent transition-all duration-300 hover:bg-white/15"
+                                placeholder="Digite seu nome"
+                                required 
+                                autofocus
+                            >
+                            <!-- Linha de foco animada -->
+                            <div class="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-indigo-400 to-purple-400 transform scale-x-0 transition-transform duration-300 focus-within:scale-x-100"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campo Senha -->
+                    <div class="space-y-2">
+                        <label for="password" class="block text-sm font-medium text-white/90 ml-1">
+                            <i class="fas fa-lock mr-2 opacity-80"></i>Senha
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password"
+                                autocomplete="current-password" 
+                                class="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-transparent transition-all duration-300 hover:bg-white/15"
+                                placeholder="Digite sua senha"
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Botão de Login -->
+                    <div class="pt-4">
+                        <button 
+                            type="submit" 
+                            class="group relative w-full px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300"
+                        >
+                            <span class="relative flex items-center justify-center">
+                                <i class="fas fa-sign-in-alt mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                Entrar
+                            </span>
+                            <!-- Shimmer effect -->
+                            <div class="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/10 to-transparent transform translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Footer -->
+                <div class="mt-8 pt-6 border-t border-white/10">
+                    <p class="text-xs text-center text-white/60">
+                        © {{ date('Y') }} Ateliah - Sistema de Gerenciamento
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Elementos decorativos flutuantes -->
+            <div class="absolute -top-4 -left-4 w-20 h-20 bg-indigo-500/20 rounded-full blur-xl animate-pulse"></div>
+            <div class="absolute -bottom-4 -right-4 w-16 h-16 bg-purple-500/20 rounded-full blur-xl animate-pulse delay-1000"></div>
+        </div>
+    </div>
+
+    <style>
+        /* Animações customizadas */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Glassmorphism aprimorado */
+        .backdrop-blur-xl {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        
+        /* Sombra customizada */
+        .shadow-3xl {
+            box-shadow: 0 35px 60px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        /* Hover states mais suaves */
+        input:focus ~ .focus-line {
+            transform: scaleX(1);
+        }
+        
+        /* Placeholder styling */
+        input::placeholder {
+            opacity: 0.7;
+        }
+        
+        /* Scrollbar styling para o erro */
+        .overflow-y-auto::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .overflow-y-auto::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+        
+        .overflow-y-auto::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+        }
+    </style>
+</body>
+</html>
