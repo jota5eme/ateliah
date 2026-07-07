@@ -33,13 +33,25 @@ class DashboardController extends Controller
 
     protected function getStatusTotal()
     {
-        $statusTotal = Ordem::select('status', Ordem::raw('count(*) as total'))
+        // Garante que todo status conhecido tenha uma chave, mesmo com 0 OS —
+        // sem isso a view quebra (Undefined array key) assim que algum status
+        // fica temporariamente sem nenhuma ordem.
+        $statusPadrao = [
+            'aberta' => 0,
+            'em_andamento' => 0,
+            'aguardando_material' => 0,
+            'aguardando_aprovacao' => 0,
+            'pronta_retirada' => 0,
+            'finalizada' => 0,
+            'cancelada' => 0,
+        ];
+
+        $statusContados = Ordem::select('status', Ordem::raw('count(*) as total'))
             ->groupBy('status')
-            ->get()
             ->pluck('total', 'status')
             ->toArray();
 
-        return $statusTotal;
+        return array_merge($statusPadrao, $statusContados);
     }
 
     protected function getClientesRecemCriados()
