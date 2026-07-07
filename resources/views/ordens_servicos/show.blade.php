@@ -112,7 +112,7 @@
                             @forelse ($ordem->itenservicos as $item)
                                 <tr class="border-b border-gray-100">
                                     <td class="py-2 pr-4">{{ $item->descricao }}</td>
-                                    <td class="py-2 pr-4">{{ ucfirst($item->tipo_servico) }}</td>
+                                    <td class="py-2 pr-4">{{ $item->tipoServico->nome ?? '—' }}</td>
                                     <td class="py-2 pr-4">{{ $item->medidas ?? '---' }}</td>
                                     <td class="py-2 pr-4 text-right">{{ $item->quantidade }}</td>
                                     <td class="py-2 pr-4 text-right">R$ {{ number_format($item->valor_unitario, 2, ',', '.') }}</td>
@@ -155,6 +155,84 @@
                 </div>
             </fieldset>
 
+            <!-- Pagamentos registrados -->
+            <fieldset class="border border-gray-300 p-4 rounded-md shadow-sm">
+                <legend class="text-lg font-semibold text-indigo-700 px-2"><i class="fas fa-money-bill-wave mr-2"></i>Pagamentos
+                    Registrados</legend>
+
+                <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-gray-500 border-b border-gray-200">
+                                <th class="py-2 pr-4">Data</th>
+                                <th class="py-2 pr-4">Forma</th>
+                                <th class="py-2 pr-4 text-right">Valor</th>
+                                <th class="py-2"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($ordem->pagamentos as $pagamento)
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 pr-4">{{ \Carbon\Carbon::parse($pagamento->data_pagamento)->format('d/m/Y') }}</td>
+                                    <td class="py-2 pr-4">{{ $formaPagamentoLabels[$pagamento->forma_pagamento] ?? $pagamento->forma_pagamento }}</td>
+                                    <td class="py-2 pr-4 text-right">R$ {{ number_format($pagamento->valor, 2, ',', '.') }}</td>
+                                    <td class="py-2 text-right">
+                                        <form method="POST"
+                                            action="{{ route('ordens_servicos.pagamentos.destroy', [$ordem->id, $pagamento->id]) }}"
+                                            onsubmit="return confirm('Remover este pagamento?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-500 hover:text-red-700"
+                                                title="Remover pagamento">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-gray-500">Nenhum pagamento adicional
+                                        registrado.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                @if ($ordem->status !== 'cancelada' && $ordem->valor_restante > 0)
+                    <form method="POST" action="{{ route('ordens_servicos.pagamentos.store', $ordem->id) }}"
+                        class="mt-6 grid grid-cols-1 sm:grid-cols-4 gap-4 items-end border-t border-gray-200 pt-4">
+                        @csrf
+                        <div>
+                            <label for="valor" class="block text-sm font-medium text-gray-700">Valor (R$)</label>
+                            <input type="number" step="0.01" min="0.01" max="{{ $ordem->valor_restante }}"
+                                name="valor" id="valor" required placeholder="0.00"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2.5">
+                        </div>
+                        <div>
+                            <label for="forma_pagamento" class="block text-sm font-medium text-gray-700">Forma</label>
+                            <select id="forma_pagamento" name="forma_pagamento" required
+                                class="mt-1 block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                <option value="dinheiro">Dinheiro</option>
+                                <option value="cartao_debito">Cartão de Débito</option>
+                                <option value="cartao_credito">Cartão de Crédito</option>
+                                <option value="pix">PIX</option>
+                                <option value="transferencia">Transferência Bancária</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="data_pagamento" class="block text-sm font-medium text-gray-700">Data</label>
+                            <input type="date" name="data_pagamento" id="data_pagamento" value="{{ date('Y-m-d') }}"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2.5">
+                        </div>
+                        <button type="submit"
+                            class="px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700">
+                            <i class="fas fa-plus mr-2"></i>Registrar Pagamento
+                        </button>
+                    </form>
+                @endif
+            </fieldset>
+
             @if ($ordem->observacoes)
                 <fieldset class="border border-gray-300 p-4 rounded-md shadow-sm">
                     <legend class="text-lg font-semibold text-indigo-700 px-2"><i class="far fa-comment-dots mr-2"></i>Observações</legend>
@@ -167,6 +245,10 @@
                 <a href="{{ route('ordens_servicos.index') }}"
                     class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50">
                     Voltar
+                </a>
+                <a href="{{ route('ordens_servicos.pdf', $ordem->id) }}" target="_blank"
+                    class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50">
+                    <i class="fas fa-file-pdf mr-2"></i>Imprimir / PDF
                 </a>
                 @if (!in_array($ordem->status, ['finalizada', 'cancelada']))
                     <a href="{{ route('ordens_servicos.editar_ordem', $ordem->id) }}"

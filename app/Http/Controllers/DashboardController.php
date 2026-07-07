@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\ItemServico;
 use App\Models\Ordem;
+use App\Models\TipoServico;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -73,9 +74,9 @@ class DashboardController extends Controller
     {
 
         $tiposServicosContados = ItemServico::query()
-            ->select('tipo_servico', DB::raw('SUM(quantidade) as total_realizado'))
-
-            ->groupBy('tipo_servico')
+            ->select('tipo_servico_id', DB::raw('SUM(quantidade) as total_realizado'))
+            ->with('tipoServico')
+            ->groupBy('tipo_servico_id')
             ->orderByDesc('total_realizado')
 
             ->limit($limite)
@@ -92,7 +93,7 @@ class DashboardController extends Controller
             $percentual = ($maxRealizado > 0) ? ($item->total_realizado / $maxRealizado) * 100 : 0;
 
             return [
-                'nome' => $item->tipo_servico,
+                'nome' => $item->tipoServico->nome ?? 'Não informado',
                 'total_realizado' => $item->total_realizado,
                 'percentual' => round($percentual),
             ];
@@ -108,7 +109,9 @@ class DashboardController extends Controller
 
     public function exibirConfiguracoes(): View
     {
-        return view('dashboard.configuracoes');
+        $tiposServico = TipoServico::orderBy('nome')->get();
+
+        return view('dashboard.configuracoes', compact('tiposServico'));
     }
 
     public function exibirCadastrarFuncionario(): View

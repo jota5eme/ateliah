@@ -25,7 +25,7 @@ class UpdateOrdemRequest extends FormRequest
             'observacoes' => 'nullable|string',
             'itens' => 'required|array|min:1',
             'itens.*.descricao' => 'required|string',
-            'itens.*.tipo_servico' => 'nullable|string',
+            'itens.*.tipo_servico_id' => 'nullable|exists:tipos_servico,id',
             'itens.*.quantidade' => 'required|integer|min:1',
             'itens.*.valor_unitario' => 'required|numeric|min:0',
             'itens.*.medidas' => 'nullable|string',

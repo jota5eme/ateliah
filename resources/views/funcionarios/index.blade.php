@@ -74,7 +74,7 @@
                                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                placeholder="Buscar Funcionário...">
                     </form>
-                    @can('gerenciar-funcionarios') {{-- Protege o botão de cadastro --}}
+                    @can('create', \App\Models\User::class) {{-- Protege o botão de cadastro --}}
                     <a href="{{ route('funcionarios.cadastrar_funcionarios') }}"
                        class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 whitespace-nowrap">
                         <svg class="mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -152,7 +152,7 @@
                                         </a>
                                         
 
-                                        @can('gerenciar-funcionarios', $funcionario) {{-- Protege ações de edição/exclusão --}}
+                                        @can('update', $funcionario) {{-- Protege ações de edição/exclusão --}}
                                         <a href="{{ route('funcionarios.editar_funcionarios', $funcionario->id) }}" class="text-blue-600 hover:text-blue-900" title="Editar">
                                             <svg class="inline h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                 <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
@@ -185,7 +185,7 @@
                                                     Cadastre o primeiro funcionário para começar.
                                                 @endif
                                             </p>
-                                            @can('gerenciar-funcionarios')
+                                            @can('create', \App\Models\User::class)
                                             <div class="mt-6">
                                                 <a href="{{ route('funcionarios.cadastrar_funcionarios') }}"
                                                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">

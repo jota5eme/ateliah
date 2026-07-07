@@ -22,7 +22,7 @@ class StoreOrdemRequest extends FormRequest
             'forma_pagamento' => 'required',
             'itens' => 'required|array|min:1',
             'itens.*.descricao' => 'required|string',
-            'itens.*.tipo_servico' => 'required',
+            'itens.*.tipo_servico_id' => 'required|exists:tipos_servico,id',
             'itens.*.quantidade' => 'required|integer|min:1',
             'itens.*.valor_unitario' => 'required|numeric|min:0',
         ];

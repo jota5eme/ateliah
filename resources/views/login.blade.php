@@ -43,6 +43,9 @@
                     <input type="password" id="password" name="password"
                         class="w-full px-5 py-3 mt-1 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 transition duration-200 ease-in-out"
                         required>
+                    <a href="{{ route('password.request') }}" class="block mt-2 text-sm text-indigo-700 hover:underline">
+                        Esqueci minha senha
+                    </a>
                 </div>
 
                 <div>

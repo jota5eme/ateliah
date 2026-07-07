@@ -174,14 +174,12 @@
                                     <div>
                                         <label for="item_tipo_servico_NEW_INDEX"
                                             class="block text-sm font-medium text-gray-700">Tipo de Serviço</label>
-                                        <select name="itens[NEW_INDEX][tipo_servico]" id="item_tipo_servico_NEW_INDEX"
+                                        <select name="itens[NEW_INDEX][tipo_servico_id]" id="item_tipo_servico_NEW_INDEX"
                                             class="mt-1 block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
                                             <option value="">Selecione...</option>
-                                            <option value="ajuste">Ajuste</option>
-                                            <option value="confeccao">Confecção</option>
-                                            <option value="reparo">Reparo</option>
-                                            <option value="customizacao">Customização</option>
-                                            <option value="outro">Outro</option>
+                                            @foreach ($tiposServico as $tipo)
+                                                <option value="{{ $tipo->id }}">{{ $tipo->nome }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div>
@@ -242,14 +240,12 @@
                                     <div>
                                         <label for="item_tipo_servico_{{ $index }}"
                                             class="block text-sm font-medium text-gray-700">Tipo de Serviço</label>
-                                        <select name="itens[{{ $index }}][tipo_servico]" id="item_tipo_servico_{{ $index }}"
+                                        <select name="itens[{{ $index }}][tipo_servico_id]" id="item_tipo_servico_{{ $index }}"
                                             class="mt-1 block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
                                             <option value="">Selecione...</option>
-                                            <option value="ajuste" {{ old('itens.'.$index.'.tipo_servico', $item->tipo_servico) == 'ajuste' ? 'selected' : '' }}>Ajuste</option>
-                                            <option value="confeccao" {{ old('itens.'.$index.'.tipo_servico', $item->tipo_servico) == 'confeccao' ? 'selected' : '' }}>Confecção</option>
-                                            <option value="reparo" {{ old('itens.'.$index.'.tipo_servico', $item->tipo_servico) == 'reparo' ? 'selected' : '' }}>Reparo</option>
-                                            <option value="customizacao" {{ old('itens.'.$index.'.tipo_servico', $item->tipo_servico) == 'customizacao' ? 'selected' : '' }}>Customização</option>
-                                            <option value="outro" {{ old('itens.'.$index.'.tipo_servico', $item->tipo_servico) == 'outro' ? 'selected' : '' }}>Outro</option>
+                                            @foreach ($tiposServico as $tipo)
+                                                <option value="{{ $tipo->id }}" {{ old('itens.'.$index.'.tipo_servico_id', $item->tipo_servico_id) == $tipo->id ? 'selected' : '' }}>{{ $tipo->nome }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div>
@@ -431,7 +427,7 @@
                 if(medidasTextarea) medidasTextarea.value = '';
                 const valorUnitarioInput = itemDiv.querySelector(`input[name="itens[${currentIndex}][valor_unitario]"]`);
                 if(valorUnitarioInput) valorUnitarioInput.value = '';
-                const tipoServicoSelect = itemDiv.querySelector(`select[name="itens[${currentIndex}][tipo_servico]"]`);
+                const tipoServicoSelect = itemDiv.querySelector(`select[name="itens[${currentIndex}][tipo_servico_id]"]`);
                 if(tipoServicoSelect) tipoServicoSelect.value = '';
                 const hiddenIdInput = itemDiv.querySelector(`input[name="itens[${currentIndex}][id]"]`);
                 if (hiddenIdInput) {

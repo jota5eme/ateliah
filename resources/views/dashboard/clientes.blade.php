@@ -141,9 +141,10 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                    <button class="text-indigo-600 hover:text-indigo-900 mr-3" title="Ver detalhes">
+                                    <a href="{{ route('clientes.show', ['cliente' => $cliente->id]) }}"
+                                        class="text-indigo-600 hover:text-indigo-900 mr-3" title="Ver detalhes">
                                         <i class="fas fa-eye"></i>
-                                    </button>
+                                    </a>
                                     <a href="{{ route('clientes.editar_clientes', ['cliente' => $cliente->id]) }}"
                                         class="text-blue-600 hover:text-blue-900 mr-3" title="Editar">
                                         <i class="fas fa-edit"></i>

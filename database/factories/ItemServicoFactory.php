@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Ordem;
+use App\Models\TipoServico;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,7 +22,7 @@ class ItemServicoFactory extends Factory
                 'Customização de jaqueta',
                 'Ajuste de cintura',
             ]),
-            'tipo_servico' => fake()->randomElement(['ajuste', 'confeccao', 'reparo', 'customizacao', 'outro']),
+            'tipo_servico_id' => TipoServico::inRandomOrder()->value('id') ?? TipoServico::factory(),
             'quantidade' => fake()->numberBetween(1, 3),
             'valor_unitario' => fake()->randomFloat(2, 20, 500),
             'medidas' => fake()->optional()->sentence(3),

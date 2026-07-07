@@ -64,4 +64,15 @@ class FuncionarioTest extends TestCase
         $response->assertRedirect(route('funcionarios.index'));
         $this->assertSoftDeleted('users', ['id' => $funcionario->id]);
     }
+
+    public function test_authorized_user_sees_novo_funcionario_button(): void
+    {
+        // Regressão: a view usava @can('gerenciar-funcionarios'), um Gate que não
+        // existe mais desde a migração pra Policies — o botão nunca aparecia,
+        // nem pra administrador.
+        $response = $this->actingAs($this->admin())->get('/funcionarios');
+
+        $response->assertOk();
+        $response->assertSee('Novo Funcionário');
+    }
 }

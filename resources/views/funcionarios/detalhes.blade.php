@@ -18,7 +18,7 @@
                 <i class="fas fa-arrow-left mr-3 text-gray-500 group-hover:text-indigo-500"></i>
                 <span>Voltar para Lista</span>
             </a>
-            @can('gerenciar-funcionarios', $funcionario) {{-- Assumindo que você usa Gates/Policies --}}
+            @can('update', $funcionario)
             <a href="{{ route('funcionarios.editar_funcionarios', $funcionario->id) }}"
                class="flex items-center px-3 py-2 text-sm font-medium rounded-md group text-gray-700 hover:bg-indigo-100 hover:text-indigo-600">
                 <i class="fas fa-edit mr-3 text-gray-500 group-hover:text-indigo-500"></i>
@@ -162,7 +162,7 @@
 
                 <!-- Botões de Ação no final da página -->
                 <div class="mt-10 pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-end space-y-3 sm:space-y-0 sm:space-x-4">
-                     @can('gerenciar-funcionarios', $funcionario)
+                     @can('update', $funcionario)
                     <a href="{{ route('funcionarios.editar_funcionarios', $funcionario->id) }}"
                        class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                         <i class="fas fa-pencil-alt -ml-1 mr-2"></i>

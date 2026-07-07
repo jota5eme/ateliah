@@ -146,14 +146,12 @@
                                     <div>
                                         <label for="item_tipo_servico_0"
                                             class="block text-sm font-medium text-gray-700">Tipo de Serviço</label>
-                                        <select name="itens[0][tipo_servico]" id="item_tipo_servico_0"
+                                        <select name="itens[0][tipo_servico_id]" id="item_tipo_servico_0"
                                             class="mt-1 block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
                                             <option value="">Selecione...</option>
-                                            <option value="ajuste">Ajuste</option>
-                                            <option value="confeccao">Confecção</option>
-                                            <option value="reparo">Reparo</option>
-                                            <option value="customizacao">Customização</option>
-                                            <option value="outro">Outro</option>
+                                            @foreach ($tiposServico as $tipo)
+                                                <option value="{{ $tipo->id }}">{{ $tipo->nome }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div>
@@ -314,7 +312,7 @@
 
                 
                 itemDiv.querySelector(`input[name="itens[${currentIndex}][descricao]"]`).value = '';
-                itemDiv.querySelector(`select[name="itens[${currentIndex}][tipo_servico]"]`).value = '';
+                itemDiv.querySelector(`select[name="itens[${currentIndex}][tipo_servico_id]"]`).value = '';
                 itemDiv.querySelector(`input[name="itens[${currentIndex}][valor_unitario]"]`).value = '';
                 itemDiv.querySelector(`textarea[name="itens[${currentIndex}][medidas]"]`).value = '';
                 const quantidadeInput = itemDiv.querySelector(`input[name="itens[${currentIndex}][quantidade]"]`);

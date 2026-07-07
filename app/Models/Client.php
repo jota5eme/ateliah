@@ -26,6 +26,8 @@ class Client extends Model
         'ativo',
     ];
 
-    // Defina os relacionamentos, se necessário
-    // Exemplo: public function orders() { return $this->hasMany(Order::class); }
+    public function ordens()
+    {
+        return $this->hasMany(Ordem::class);
+    }
 }

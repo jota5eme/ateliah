@@ -17,7 +17,7 @@
     <div class="main-container">
         <div class="flex flex-1 overflow-y-auto">
             @if (Auth::check())
-                @can('gerenciar-ordens_servicos')
+                @can('viewAny', \App\Models\Ordem::class)
                     {{--  view --}}
 
                     <div class="hidden md:flex md:flex-col w-72 border-r border-gray-200 bg-white rounded-lg shadow-lg mr-6">

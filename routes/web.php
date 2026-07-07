@@ -5,6 +5,8 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\OrdemController;
+use App\Http\Controllers\PagamentoController;
+use App\Http\Controllers\TipoServicoController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +20,11 @@ Route::middleware('guest')->group(function () {
     Route::controller(AuthController::class)->group(function () {
         Route::get('/login', 'showLoginForm')->name('login');
         Route::post('/login', 'login');
+
+        Route::get('/esqueci-senha', 'showForgotPasswordForm')->name('password.request');
+        Route::post('/esqueci-senha', 'sendResetLink')->name('password.email');
+        Route::get('/redefinir-senha/{token}', 'showResetForm')->name('password.reset');
+        Route::post('/redefinir-senha', 'resetPassword')->name('password.update');
     });
 });
 
@@ -28,10 +35,17 @@ Route::middleware('auth')->group(function () {
 
     // Rotas do dashboard com prefixo
 
-    Route::middleware('can:gerenciar-dashboard')->prefix('dashboard')->name('dashboard.')->middleware('auth')->group(function () {
+    Route::middleware(['auth', 'can:gerenciar-dashboard'])->prefix('dashboard')->name('dashboard.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('index');
         Route::get('/clientes', [DashboardController::class, 'exibirClientes'])->name('clientes');
         Route::get('/configuracoes', [DashboardController::class, 'exibirConfiguracoes'])->name('configuracoes');
+
+        Route::prefix('configuracoes/tipos-servico')->name('configuracoes.tipos_servico.')->group(function () {
+            Route::post('/', [TipoServicoController::class, 'store'])->name('store');
+            Route::put('/{tipoServico}', [TipoServicoController::class, 'update'])->name('update');
+            Route::put('/{tipoServico}/ativar', [TipoServicoController::class, 'ativar'])->name('ativar');
+            Route::put('/{tipoServico}/inativar', [TipoServicoController::class, 'inativar'])->name('inativar');
+        });
     });
 
     // Rotas de funcionários com proteção adicional
@@ -50,6 +64,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/cadastrar_clientes', [ClientController::class, 'ExibirCadastrarClientes'])->name('clientes.cadastrar_clientes');
         Route::post('/', [ClientController::class, 'store'])->name('clientes.store');
+        Route::get('/{cliente}', [ClientController::class, 'show'])->name('clientes.show');
         Route::get('/{cliente}/editar_clientes', [ClientController::class, 'edit'])->name('clientes.editar_clientes');
         Route::put('/{cliente}', [ClientController::class, 'update'])->name('clientes.update');
         // routes/web.php
@@ -71,6 +86,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/{ordem}', [OrdemController::class, 'show'])->name('ordens_servicos.show');
         Route::patch('/{ordem}', [OrdemController::class, 'updateOrdemStatus'])
             ->name('ordens_servicos.updateOrdemStatus');
+
+        Route::post('/{ordem}/pagamentos', [PagamentoController::class, 'store'])->name('ordens_servicos.pagamentos.store');
+        Route::delete('/{ordem}/pagamentos/{pagamento}', [PagamentoController::class, 'destroy'])->name('ordens_servicos.pagamentos.destroy');
+
+        Route::get('/{ordem}/pdf', [OrdemController::class, 'gerarPdf'])->name('ordens_servicos.pdf');
     });
 
     Route::get('/debug-user', function () {

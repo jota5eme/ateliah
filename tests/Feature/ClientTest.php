@@ -85,4 +85,29 @@ class ClientTest extends TestCase
         $this->assertSoftDeleted('clients', ['id' => $client->id]);
         $this->assertDatabaseHas('ordens', ['id' => $ordem->id]);
     }
+
+    public function test_client_details_page_shows_ordem_history(): void
+    {
+        $client = Client::factory()->create();
+        $funcionario = User::factory()->create();
+        $ordem = \App\Models\Ordem::factory()->create([
+            'client_id' => $client->id,
+            'funcionario_id' => $funcionario->id,
+        ]);
+
+        $response = $this->actingAs($this->admin())->get(route('clientes.show', $client->id));
+
+        $response->assertOk();
+        $response->assertSee($ordem->numero_os);
+    }
+
+    public function test_client_details_page_shows_empty_state_without_ordens(): void
+    {
+        $client = Client::factory()->create();
+
+        $response = $this->actingAs($this->admin())->get(route('clientes.show', $client->id));
+
+        $response->assertOk();
+        $response->assertSee('Nenhuma Ordem de Serviço registrada');
+    }
 }

@@ -30,6 +30,15 @@ class ClientController extends Controller
         return redirect()->route('dashboard.clientes')->with('success', 'Cliente cadastrado com sucesso!');
     }
 
+    public function show(Client $cliente)
+    {
+        $cliente->load(['ordens' => function ($query) {
+            $query->orderBy('data_abertura', 'desc');
+        }]);
+
+        return view('clientes.detalhes', compact('cliente'));
+    }
+
     public function ativar(Client $cliente)
     {
         $cliente->ativo = true;

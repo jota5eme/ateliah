@@ -6,7 +6,9 @@ use App\Http\Requests\StoreOrdemRequest;
 use App\Http\Requests\UpdateOrdemRequest;
 use App\Models\Client;
 use App\Models\Ordem;
+use App\Models\TipoServico;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -74,8 +76,9 @@ class OrdemController extends Controller
     {
         $clientes = Client::orderBy('name')->get();
         $funcionarios = User::where('nivel_acesso', '!=', 'cliente')->get();
+        $tiposServico = TipoServico::where('ativo', true)->orderBy('nome')->get();
 
-        return view('ordens_servicos.cadastrar_ordem', compact('clientes', 'funcionarios'));
+        return view('ordens_servicos.cadastrar_ordem', compact('clientes', 'funcionarios', 'tiposServico'));
     }
 
     public function store(StoreOrdemRequest $request)
@@ -103,7 +106,7 @@ class OrdemController extends Controller
             foreach ($request->itens as $item) {
                 $ordem->itenservicos()->create([
                     'descricao' => $item['descricao'],
-                    'tipo_servico' => $item['tipo_servico'],
+                    'tipo_servico_id' => $item['tipo_servico_id'],
                     'quantidade' => $item['quantidade'],
                     'valor_unitario' => $item['valor_unitario'],
                     'medidas' => $item['medidas'] ?? null,
@@ -130,9 +133,17 @@ class OrdemController extends Controller
      */
     public function show(Ordem $ordem)
     {
-        $ordem->load(['client', 'funcionario', 'itenservicos']);
+        $ordem->load(['client', 'funcionario', 'itenservicos.tipoServico', 'pagamentos']);
 
         return view('ordens_servicos.show', compact('ordem'));
+    }
+
+    public function gerarPdf(Ordem $ordem)
+    {
+        $ordem->load(['client', 'funcionario', 'itenservicos.tipoServico', 'pagamentos']);
+
+        return Pdf::loadView('ordens_servicos.pdf', compact('ordem'))
+            ->stream("OS-{$ordem->numero_os}.pdf");
     }
 
     /**
@@ -159,19 +170,39 @@ class OrdemController extends Controller
 
     public function editar(Ordem $ordem)
     {
+        if (in_array($ordem->status, ['finalizada', 'cancelada'])) {
+            return redirect()
+                ->route('ordens_servicos.index')
+                ->with('error', 'Não é possível editar uma Ordem de Serviço já finalizada ou cancelada.');
+        }
 
         $clientes = Client::orderBy('name')->get();
         $funcionarios = User::orderBy('name')->get();
+
+        // Inclui tipos inativos que já estejam em uso nesta OS, senão o valor
+        // selecionado desaparece do select ao editar uma OS antiga.
+        $tipoServicoIdsUsados = $ordem->itenservicos->pluck('tipo_servico_id');
+        $tiposServico = TipoServico::where('ativo', true)
+            ->orWhereIn('id', $tipoServicoIdsUsados)
+            ->orderBy('nome')
+            ->get();
 
         return view('ordens_servicos.editar_ordem', [
             'ordem' => $ordem,
             'clientes' => $clientes,
             'funcionarios' => $funcionarios,
+            'tiposServico' => $tiposServico,
         ]);
     }
 
     public function update(UpdateOrdemRequest $request, Ordem $ordem)
     {
+        if (in_array($ordem->status, ['finalizada', 'cancelada'])) {
+            return redirect()
+                ->route('ordens_servicos.index')
+                ->with('error', 'Não é possível editar uma Ordem de Serviço já finalizada ou cancelada.');
+        }
+
         try {
             DB::beginTransaction();
 
@@ -196,7 +227,7 @@ class OrdemController extends Controller
                     if ($item) {
                         $item->update([
                             'descricao' => $itemData['descricao'],
-                            'tipo_servico' => $itemData['tipo_servico'],
+                            'tipo_servico_id' => $itemData['tipo_servico_id'],
                             'quantidade' => $itemData['quantidade'],
                             'valor_unitario' => $itemData['valor_unitario'],
                             'medidas' => $itemData['medidas'] ?? null,
@@ -207,7 +238,7 @@ class OrdemController extends Controller
                     // Criar novo item
                     $novoItem = $ordem->itenservicos()->create([
                         'descricao' => $itemData['descricao'],
-                        'tipo_servico' => $itemData['tipo_servico'],
+                        'tipo_servico_id' => $itemData['tipo_servico_id'],
                         'quantidade' => $itemData['quantidade'],
                         'valor_unitario' => $itemData['valor_unitario'],
                         'medidas' => $itemData['medidas'] ?? null,
@@ -257,20 +288,17 @@ class OrdemController extends Controller
         if ($statusAntigo === 'cancelada' && $novoStatus === 'finalizada') {
             return back()->with('error', 'Não é possível finalizar uma OS já cancelada diretamente por esta ação.');
         }
-        if ($statusAntigo === 'pronta_retirada' && $novoStatus === 'finalizada') {
-
-        }
-
         $ordem->status = $novoStatus;
 
-        // Lógica específica para quando uma OS é finalizada
+        // Lógica específica para quando uma OS é finalizada ou cancelada
         if ($novoStatus === 'finalizada') {
             if (is_null($ordem->data_finalizacao)) {
                 $ordem->data_finalizacao = now();
             }
-
         } elseif ($novoStatus === 'cancelada') {
-
+            if (is_null($ordem->data_cancelamento)) {
+                $ordem->data_cancelamento = now();
+            }
         }
 
         try {

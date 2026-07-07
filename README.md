@@ -7,16 +7,21 @@ Sistema de gestão para ateliês/oficinas de costura: cadastro de clientes, func
 - **Backend:** Laravel 12 (PHP ^8.2)
 - **Frontend:** Blade + Tailwind CSS 4 (via Vite)
 - **Banco de dados:** MySQL/MariaDB
+- **PDF:** barryvdh/laravel-dompdf
 
 ## Funcionalidades
 
-- Login com controle de acesso por nível (`administrador`, `gerente`, `funcionario`) via Laravel Gates
-- CRUD de Clientes (ativar/inativar, exclusão)
+- Login com controle de acesso por nível (`administrador`, `gerente`, `funcionario`) via Gates e Policies
+- Recuperação de senha ("esqueci minha senha")
+- CRUD de Clientes (ativar/inativar, exclusão, histórico de Ordens de Serviço por cliente)
 - CRUD de Funcionários
-- Ordens de Serviço: criação, edição, itens de serviço, quadro Kanban por status, busca e filtro por responsável
+- Ordens de Serviço: criação, edição, itens de serviço, quadro Kanban por status, busca e filtro por responsável, página de detalhes, emissão de PDF
+- Transições de status da OS (finalizar, cancelar) com registro de data
+- Pagamentos parciais por OS, com cálculo automático do valor restante
+- CRUD de Tipos de Serviço (em Configurações)
 - Dashboard com totais por status, clientes recentes, OS recentes e tipos de serviço mais realizados
 
-> Ver [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) para o que ainda está incompleto ou quebrado, e [docs/ROADMAP.md](docs/ROADMAP.md) para o plano de profissionalização do projeto.
+> Ver [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) para o que ainda está incompleto, e [docs/ROADMAP.md](docs/ROADMAP.md) para o histórico de profissionalização do projeto (Camadas 1, 2 e 3 já concluídas).
 
 ## Como rodar localmente
 
@@ -40,15 +45,10 @@ php artisan key:generate
 # edite o .env com as credenciais do seu banco (ver seção abaixo)
 
 # 3. Criar o banco de dados
-# via linha de comando do MySQL/XAMPP:
 mysql -u root -e "CREATE DATABASE ateliah CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-# 4. Popular o schema
-# ATENÇÃO: as migrations de users/clients/sessions ainda não existem no
-# projeto (ver docs/KNOWN_ISSUES.md) — por enquanto o schema base só existe
-# no dump abaixo. Importe-o ANTES de rodar `php artisan migrate`:
-mysql -u root ateliah < backupsql/ateliah.sql
-php artisan migrate   # aplica só o que faltar
+# 4. Rodar as migrations e popular com dados de desenvolvimento
+php artisan migrate --seed
 
 # 5. Build dos assets
 npm run build          # build único
@@ -74,24 +74,27 @@ DB_PASSWORD=
 
 ### Usuário de teste
 
-O dump em `backupsql/ateliah.sql` já traz um usuário administrador (`usuario: admin`), mas a senha original é desconhecida (está hasheada). Redefina via Tinker:
+O seeder (`database/seeders/AdminUserSeeder.php`) cria um usuário administrador:
 
-```bash
-php artisan tinker --execute="
-App\Models\User::where('usuario','admin')->first()->update(['password' => Hash::make('sua_senha')]);
-"
-```
+- **Usuário:** `admin`
+- **Senha:** `senha123`
 
-## Estrutura de acesso (Gates)
+> Troque essa senha em produção. Também é possível redefinir via `php artisan tinker` ou pelo fluxo "esqueci minha senha" na tela de login.
 
-Definidos em `app/Providers/AppServiceProvider.php`:
+### Backup histórico
 
-| Gate | Quem acessa |
-|---|---|
-| `gerenciar-dashboard` | administrador, gerente |
-| `gerenciar-funcionarios` | administrador, gerente |
-| `gerenciar-clientes` | administrador, gerente, funcionario |
-| `gerenciar-ordens_servicos` | administrador, gerente, funcionario |
+`backupsql/ateliah.sql` é um dump antigo do banco (dados de exemplo realistas), mantido como referência histórica. **Não é necessário importá-lo** — `php artisan migrate --seed` já monta o schema completo e popula com dados fake via Faker.
+
+## Estrutura de acesso
+
+- **Gate** (`app/Providers/AppServiceProvider.php`): `gerenciar-dashboard` — administrador, gerente. Não mapeia pra um Model específico (dashboard/configurações).
+- **Policies** (`app/Policies/`), auto-descobertas pelo Laravel:
+
+| Policy | Model | Quem acessa |
+|---|---|---|
+| `ClientPolicy` | `Client` | administrador, gerente, funcionario |
+| `UserPolicy` | `User` (funcionários) | administrador, gerente |
+| `OrdemPolicy` | `Ordem` | administrador, gerente, funcionario |
 
 ## Testes
 
@@ -99,4 +102,11 @@ Definidos em `app/Providers/AppServiceProvider.php`:
 php artisan test
 ```
 
-> Atualmente só existem os testes de exemplo padrão do Laravel — sem cobertura real das regras de negócio.
+42 testes de feature cobrindo autenticação (incluindo recuperação de senha), CRUD de cliente/funcionário/tipo de serviço, e o ciclo de vida completo de uma Ordem de Serviço (criar, editar, mudar status, pagamentos, PDF, excluir).
+
+## Qualidade de código
+
+```bash
+vendor/bin/pint          # formata o código
+vendor/bin/pint --test   # só verifica, sem alterar (uso em CI)
+```

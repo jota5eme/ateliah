@@ -15,7 +15,7 @@ class ItemServico extends Model
     protected $fillable = [
         'ordem_id',
         'descricao',
-        'tipo_servico',
+        'tipo_servico_id',
         'quantidade',
         'valor_unitario',
         'medidas',
@@ -24,5 +24,10 @@ class ItemServico extends Model
     public function ordem()
     {
         return $this->belongsTo(Ordem::class, 'ordem_id');
+    }
+
+    public function tipoServico()
+    {
+        return $this->belongsTo(TipoServico::class);
     }
 }
