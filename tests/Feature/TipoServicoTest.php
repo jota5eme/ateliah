@@ -60,13 +60,13 @@ class TipoServicoTest extends TestCase
         $this->assertDatabaseHas('tipos_servico', ['id' => $tipo->id, 'ativo' => true]);
     }
 
-    public function test_inactive_tipo_servico_does_not_appear_in_nova_ordem_form(): void
+    public function test_inactive_tipo_servico_does_not_appear_in_novo_trabalho_form(): void
     {
         $ativo = TipoServico::factory()->create(['nome' => 'Tipo Ativo', 'ativo' => true]);
         $inativo = TipoServico::factory()->create(['nome' => 'Tipo Inativo', 'ativo' => false]);
 
         $response = $this->actingAs(User::factory()->create(['nivel_acesso' => 'funcionario']))
-            ->get(route('ordens_servicos.cadastrar_ordem'));
+            ->get(route('trabalhos.cadastrar_trabalho'));
 
         $response->assertSee('Tipo Ativo');
         $response->assertDontSee('Tipo Inativo');

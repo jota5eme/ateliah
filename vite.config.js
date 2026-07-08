@@ -7,7 +7,14 @@ import path from 'path';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js','resources/css/kanban.css',],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.js',
+                'resources/css/kanban.css',
+                'resources/js/pages/trabalho-cadastrar.js',
+                'resources/js/pages/trabalho-editar.js',
+                'resources/js/pages/kanban-drag.js',
+            ],
             refresh: true,
         }),
         tailwindcss(),

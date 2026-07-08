@@ -12,5 +12,8 @@
         "laravel-vite-plugin": "^1.2.0",
         "tailwindcss": "^4.1.6",
         "vite": "^6.2.4"
+    },
+    "dependencies": {
+        "sortablejs": "^1.15.7"
     }
 }

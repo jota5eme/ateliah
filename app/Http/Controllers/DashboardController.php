@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
-use App\Models\ItemServico;
-use App\Models\Ordem;
+use App\Models\Peca;
 use App\Models\TipoServico;
-use Carbon\Carbon;
+use App\Models\Trabalho;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -14,109 +13,60 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        $pecasEmProducao = $this->getPecasEmProducao();
+        $entregasProximas = $this->getEntregasProximas();
+        $recebidoNoMes = $this->getRecebidoNoMes();
+        $precisaAtencao = $this->getPrecisaAtencao();
 
-        $statusTotal = $this->getStatusTotal();
-        $percentualServicos = $this->getTiposServicosMaisRealizados();
-        $grupoStatus = $statusTotal;
-        $ordensRecentes = $this->getOrdemRecentes();
-        $clientesRecemCriados = $this->getClientesRecemCriados();
-
-        return view('dashboard.index', compact('clientesRecemCriados', 'ordensRecentes', 'grupoStatus', 'percentualServicos'));
+        return view('dashboard.index', compact(
+            'pecasEmProducao',
+            'entregasProximas',
+            'recebidoNoMes',
+            'precisaAtencao',
+        ));
     }
 
-    protected function getOrdemRecentes()
+    protected function getPecasEmProducao(): int
     {
-        $ordensRecentes = Ordem::orderBy('created_at', 'desc')->limit(3)->get();
-
-        return $ordensRecentes;
+        return Peca::whereHas('trabalho', function ($query) {
+            $query->where('status', 'em_producao');
+        })->count();
     }
 
-    protected function getStatusTotal()
+    protected function getEntregasProximas(): int
     {
-        // Garante que todo status conhecido tenha uma chave, mesmo com 0 OS —
-        // sem isso a view quebra (Undefined array key) assim que algum status
-        // fica temporariamente sem nenhuma ordem.
-        $statusPadrao = [
-            'aberta' => 0,
-            'em_andamento' => 0,
-            'aguardando_material' => 0,
-            'aguardando_aprovacao' => 0,
-            'pronta_retirada' => 0,
-            'finalizada' => 0,
-            'cancelada' => 0,
-        ];
-
-        $statusContados = Ordem::select('status', Ordem::raw('count(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->toArray();
-
-        return array_merge($statusPadrao, $statusContados);
+        return Trabalho::whereBetween('data_entrega_prevista', [now()->startOfDay(), now()->addDays(3)->endOfDay()])
+            ->whereNotIn('status', ['entregue', 'cancelada'])
+            ->count();
     }
 
-    protected function getClientesRecemCriados()
+    protected function getRecebidoNoMes(): float
     {
+        return (float) DB::table('pagamentos')
+            ->whereBetween('data_pagamento', [now()->startOfMonth(), now()->endOfMonth()])
+            ->sum('valor');
+    }
 
-        $clientesRecemCriados = Client::orderBy('created_at', 'desc')->limit(3)->get();
-
-        return $clientesRecemCriados;
+    protected function getPrecisaAtencao()
+    {
+        return Trabalho::with(['client', 'pecas'])
+            ->whereBetween('data_entrega_prevista', [now()->startOfDay(), now()->addDay()->endOfDay()])
+            ->whereNotIn('status', ['entregue', 'cancelada'])
+            ->orderBy('data_entrega_prevista')
+            ->limit(5)
+            ->get();
     }
 
     public function exibirClientes(): View
     {
-        $clientes = Client::paginate(10);
-        $clientesAtivos = Client::where('ativo', 1)->count();
-        $clientesNovosEsteMes = $this->getclientesNovosEsteMes(); // Obtém o número de clientes novos deste mês
+        $clientes = Client::withCount('trabalhos')
+            ->withCount(['trabalhos as trabalhos_em_producao_count' => function ($query) {
+                $query->where('status', 'em_producao');
+            }])
+            ->orderBy('name')
+            ->paginate(9);
 
-        return view('dashboard.clientes', compact('clientes', 'clientesAtivos', 'clientesNovosEsteMes'));
-    }
-
-    protected function getclientesNovosEsteMes()
-    {
-        $inicioMes = Carbon::now()->startOfMonth();
-        $fimMes = Carbon::now()->endOfMonth();
-
-        $clientesNovos = Client::whereBetween('created_at', [$inicioMes, $fimMes])
-            ->count(); //
-
-        return $clientesNovos;
-    }
-
-    private function getTiposServicosMaisRealizados(int $limite = 4): array
-    {
-
-        $tiposServicosContados = ItemServico::query()
-            ->select('tipo_servico_id', DB::raw('SUM(quantidade) as total_realizado'))
-            ->with('tipoServico')
-            ->groupBy('tipo_servico_id')
-            ->orderByDesc('total_realizado')
-
-            ->limit($limite)
-            ->get();
-
-        if ($tiposServicosContados->isEmpty()) {
-            return [];
-        }
-
-        $maxRealizado = $tiposServicosContados->max('total_realizado');
-
-        $servicosComPercentual = $tiposServicosContados->map(function ($item) use ($maxRealizado) {
-
-            $percentual = ($maxRealizado > 0) ? ($item->total_realizado / $maxRealizado) * 100 : 0;
-
-            return [
-                'nome' => $item->tipoServico->nome ?? 'Não informado',
-                'total_realizado' => $item->total_realizado,
-                'percentual' => round($percentual),
-            ];
-        });
-
-        return $servicosComPercentual->all();
-    }
-
-    public function exibirOrdensDeServico(): View
-    {
-        return view('dashboard.ordens_de_servicos');
+        return view('dashboard.clientes', compact('clientes'));
     }
 
     public function exibirConfiguracoes(): View
@@ -124,20 +74,5 @@ class DashboardController extends Controller
         $tiposServico = TipoServico::orderBy('nome')->get();
 
         return view('dashboard.configuracoes', compact('tiposServico'));
-    }
-
-    public function exibirCadastrarFuncionario(): View
-    {
-        return view('cadastrar_funcionario');
-    }
-
-    public function exibirCadastrarOrdemDeServico(): View
-    {
-        return view('cadastrar_ordem_de_servico');
-    }
-
-    public function exibirCadastrarConfiguracoes(): View
-    {
-        return view('cadastrar_configuracoes');
     }
 }

@@ -10,16 +10,18 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body style="background-image: url('{{ asset('img/login.png') }}');"
-    class="bg-cover bg-center bg-no-repeat">
-    <div class="flex items-center justify-center min-h-screen bg-white/18  p-1">
-        <div class="w-full max-w-md px-8 py-10 rounded-2xl bg-white/50 backdrop-blur p-6  shadow-md">
-            <div class="flex justify-center mb-8">
-                <img src="{{ asset('img/logo.svg') }}" alt="Logo Ateliah - Sistema de Gerenciamento" class="w-64 h-64">
-            </div>
+<body class="bg-surface">
+    <div class="min-h-screen flex items-center justify-center p-8 relative overflow-hidden">
+
+        <!-- Elementos decorativos soltos na página, não um painel separado -->
+        <i class="fas fa-ruler-combined absolute top-16 right-24 text-ateliah-200 text-5xl rotate-12"></i>
+        <i class="fas fa-scissors absolute bottom-24 right-32 text-ateliah-200 text-4xl -rotate-12"></i>
+
+        <div class="w-full max-w-sm relative z-10">
+            <img src="{{ asset('img/logo-ateliah.png') }}?v={{ file_exists(public_path('img/logo-ateliah.png')) ? filemtime(public_path('img/logo-ateliah.png')) : '1' }}" alt="Ateliah — Organize seu ateliê do pedido à entrega" class="w-64 mb-8">
 
             @if ($errors->any())
-                <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                <div class="mb-4 p-4 bg-error/10 border border-error text-error rounded-xl" role="alert">
                     <ul class="list-disc pl-5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -29,40 +31,59 @@
             @endif
 
             <form method="POST" action="{{ route('login') }}" class="space-y-5">
-                @csrf <!-- Token CSRF do Laravel -->
+                @csrf
 
                 <div>
-                    <label for="usuario" class="block text-sm font-medium ">Usuario</label>
+                    <label for="usuario" class="block text-sm font-medium text-ateliah-900">Usuário</label>
                     <input type="text" id="usuario" name="usuario" value="{{ old('usuario') }}"
-                        class="w-full px-5 py-3 mt-1 border text-sm border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 transition duration-200 ease-in-out"
+                        autocomplete="username"
+                        class="w-full h-12 px-4 mt-1 bg-white border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500 transition duration-200 ease-in-out"
                         required autofocus>
                 </div>
 
                 <div>
-                    <label for="password" class="block text-sm font-medium text-#2E2E2E">Senha</label>
-                    <input type="password" id="password" name="password"
-                        class="w-full px-5 py-3 mt-1 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 transition duration-200 ease-in-out"
-                        required>
-                    <a href="{{ route('password.request') }}" class="block mt-2 text-sm text-indigo-700 hover:underline">
+                    <label for="password" class="block text-sm font-medium text-ateliah-900">Senha</label>
+                    <div class="relative mt-1">
+                        <input type="password" id="password" name="password"
+                            autocomplete="current-password"
+                            class="w-full h-12 px-4 pr-11 bg-white border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500 transition duration-200 ease-in-out"
+                            required>
+                        <button type="button" id="toggle-password"
+                            class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-eye" id="toggle-password-icon"></i>
+                        </button>
+                    </div>
+                    <a href="{{ route('password.request') }}" class="inline-block mt-2 text-sm text-primary hover:underline">
                         Esqueci minha senha
                     </a>
                 </div>
 
                 <div>
                     <button type="submit"
-                        class=" color-#6C4AB6 w-full px-5 py-3 text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-300 ease-in-out">
-                        <i class="fas fa-sign-in-alt mr-2"></i>
-
+                        class="w-full h-12 px-5 text-white bg-primary rounded-xl font-medium shadow-sm hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition duration-300 ease-in-out">
                         Entrar
                     </button>
                 </div>
             </form>
 
-            <p class="mt-8 text-sm text-center text-gray-700">
-                © {{ date('Y') }} Ateliah - Sistema de Gerenciamento
+            <p class="mt-8 text-sm text-ateliah-700 flex items-center gap-2">
+                <i class="fas fa-leaf text-ateliah-300"></i>
+                Cada peça tem uma história.
             </p>
         </div>
     </div>
+
+    <script>
+        const togglePassword = document.getElementById('toggle-password');
+        const passwordInput = document.getElementById('password');
+        const toggleIcon = document.getElementById('toggle-password-icon');
+        togglePassword.addEventListener('click', function () {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            toggleIcon.classList.toggle('fa-eye');
+            toggleIcon.classList.toggle('fa-eye-slash');
+        });
+    </script>
 </body>
 
 </html>

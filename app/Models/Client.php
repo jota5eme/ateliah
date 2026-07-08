@@ -26,8 +26,13 @@ class Client extends Model
         'ativo',
     ];
 
-    public function ordens()
+    public function trabalhos()
     {
-        return $this->hasMany(Ordem::class);
+        return $this->hasMany(Trabalho::class);
+    }
+
+    public function medidas()
+    {
+        return $this->hasMany(MedidaCliente::class);
     }
 }

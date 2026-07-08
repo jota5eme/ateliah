@@ -29,8 +29,8 @@ class UpdateFuncionarioRequest extends FormRequest
             'cidade' => 'nullable|string|max:100',
             'estado' => 'nullable|string|max:100',
             'cep' => 'nullable|string|max:9',
-            'cargo' => 'nullable|string|max:100',
-            'departamento' => 'nullable|string|max:100',
+            'cargo' => 'required|in:costureiro,atendente,gerente,administrativo',
+            'departamento' => 'required|in:producao,atendimento,administrativo',
             'data_admissao' => 'nullable|date',
             'salario' => 'nullable|numeric|min:0',
         ];

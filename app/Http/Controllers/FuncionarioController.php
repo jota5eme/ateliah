@@ -57,25 +57,18 @@ class FuncionarioController extends Controller
         $funcionario->data_admissao = $request->data_admissao;
         $funcionario->salario = $request->salario;
         $funcionario->photo = $request->file('photo') ? $request->file('photo')->store('photos', 'public') : null;
-        $funcionario->save();
 
         try {
-            $saveResult = $funcionario->save();
-            if (! $saveResult) {
-                Log::error('Falha ao salvar o funcionário, save() retornou false.', ['funcionario_data' => $funcionario->toArray()]);
-                // Você pode querer adicionar uma mensagem de erro aqui e redirecionar
-            }
+            $funcionario->save();
         } catch (\Exception $e) {
             Log::error('Exceção ao salvar funcionário: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
                 'funcionario_data' => $funcionario->toArray(),
             ]);
 
-            // Adicione uma mensagem de erro e redirecione
             return back()->with('error', 'Erro ao salvar: '.$e->getMessage())->withInput();
         }
 
-        // O redirect não será alcançado se dd() estiver ativo
         return redirect()->route('funcionarios.index')->with('success', 'Funcionário cadastrado com sucesso!')->with('user', $funcionario);
     }
 
@@ -95,8 +88,13 @@ class FuncionarioController extends Controller
 
     public function update(UpdateFuncionarioRequest $request, User $funcionario)
     {
-        // Atualiza os dados do funcionário
-        $funcionario->fill($request->all());
+        // Atualiza os dados do funcionário. Senha fica de fora do fill em massa:
+        // campo vazio significa "manter a senha atual", não "trocar por vazio".
+        $funcionario->fill($request->except('password'));
+
+        if ($request->filled('password')) {
+            $funcionario->password = $request->password;
+        }
 
         // Atualiza a foto se uma nova for enviada
         if ($request->hasFile('photo')) {

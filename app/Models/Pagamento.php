@@ -10,15 +10,15 @@ class Pagamento extends Model
     use HasFactory;
 
     protected $fillable = [
-        'ordem_id',
+        'trabalho_id',
         'valor',
         'forma_pagamento',
         'data_pagamento',
         'observacoes',
     ];
 
-    public function ordem()
+    public function trabalho()
     {
-        return $this->belongsTo(Ordem::class);
+        return $this->belongsTo(Trabalho::class);
     }
 }

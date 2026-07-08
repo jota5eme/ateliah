@@ -3,36 +3,36 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePagamentoRequest;
-use App\Models\Ordem;
 use App\Models\Pagamento;
+use App\Models\Trabalho;
 
 class PagamentoController extends Controller
 {
-    public function store(StorePagamentoRequest $request, Ordem $ordem)
+    public function store(StorePagamentoRequest $request, Trabalho $trabalho)
     {
-        if ($ordem->status === 'cancelada') {
-            return back()->with('error', 'Não é possível registrar pagamento numa Ordem de Serviço cancelada.');
+        if ($trabalho->status === 'cancelada') {
+            return back()->with('error', 'Não é possível registrar pagamento num Trabalho cancelado.');
         }
 
-        $ordem->pagamentos()->create([
+        $trabalho->pagamentos()->create([
             'valor' => $request->valor,
             'forma_pagamento' => $request->forma_pagamento,
             'data_pagamento' => $request->data_pagamento ?? now(),
             'observacoes' => $request->observacoes,
         ]);
 
-        $ordem->recalcularValorRestante();
+        $trabalho->recalcularValorRestante();
 
         return back()->with('success', 'Pagamento registrado com sucesso!');
     }
 
-    public function destroy(Ordem $ordem, Pagamento $pagamento)
+    public function destroy(Trabalho $trabalho, Pagamento $pagamento)
     {
-        abort_unless($pagamento->ordem_id === $ordem->id, 404);
+        abort_unless($pagamento->trabalho_id === $trabalho->id, 404);
 
         $pagamento->delete();
 
-        $ordem->recalcularValorRestante();
+        $trabalho->recalcularValorRestante();
 
         return back()->with('success', 'Pagamento removido com sucesso!');
     }

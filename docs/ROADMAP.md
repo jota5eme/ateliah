@@ -1,5 +1,7 @@
 # Roadmap de profissionalização
 
+> **Nota (2026-07-08):** as Camadas 1-4 abaixo são história anterior à **Reformulação 2.0** (ver [Camada 5](#camada-5--reformulação-20-concluída-em-2026-07-08)), que trocou o domínio de "Ordem de Serviço" para "Trabalho → Peça → Serviço". Terminologia como `Ordem`, `ItemServico`, `ordens_servicos` nas seções abaixo reflete o código como ele era *na época* — mantido intacto como registro histórico do TCC, não como documentação do estado atual.
+
 Plano em camadas para levar o projeto de "protótipo funcional" a uma base de código profissional. Cada camada destrava a próxima — não pule a Camada 1.
 
 ## Camada 1 — Fundação (fazer primeiro) ✅ concluída em 2026-07-07
@@ -37,3 +39,19 @@ Plano em camadas para levar o projeto de "protótipo funcional" a uma base de c�
 - [ ] Trocar dependência de Font Awesome via CDN por pacote local (evita quebra se o CDN cair, melhora performance).
 - [ ] Revisão de acessibilidade (labels, contraste, navegação por teclado).
 - [ ] Auditoria de mudanças de status da OS (quem mudou, quando).
+
+## Camada 5 — Reformulação 2.0 ✅ concluída em 2026-07-08
+
+Reformulação de domínio e identidade visual completa, a partir de `prototipo/conceito.md` + `prototipo1.png`/`prototipo2.png`. Não é mais um reskin: o sistema deixou de girar em torno de "Ordem de Serviço" (cadastro + item de serviço genérico) e passou a girar em torno da **jornada da peça**.
+
+Modelo de domínio novo: `Cliente → Trabalho (pedido/atendimento) → N Peças → N Serviços por peça`, com `Pagamento` no nível do Trabalho. Vocabulário: ~~Ordem de Serviço~~ → **Trabalho**; ~~Item~~ → **Peça** (objeto físico) + **Serviço** (ação nela).
+
+- [x] **Fase 1 — Identidade visual**: paleta "Ateliah Design System v1" (bordô/rosa, `tailwind.config.js` com tokens exatos do protótipo), logo cursivo, login e sidebar reformulados.
+- [x] **Fase 2 — Novo modelo de domínio**: `ordens`/`itemservicos` → `trabalhos`/`pecas`/`servicos`/`fotos_peca` (rename estrutural completo — models, controllers, requests, policy, rotas, views, testes).
+- [x] **Fase 3 — Wizard "Novo Trabalho"**: peças e serviços dinâmicos (adicionar/remover, N peças por trabalho), fotos por peça.
+- [x] **Fase 4 — "Meu Ateliê"**: dashboard reformulado (peças em produção, entregas próximas, atrasados, recebido no mês, "precisa de atenção").
+- [x] **Fase 5 — Kanban "Trabalhos"**: 4 colunas (Recebido/Em Produção/Pronto/Entregue), card por Trabalho (não por peça) com lista de peças; detalhe com linha do tempo + sub-cards por peça + pagamento no nível do Trabalho.
+- [x] **Fase 6 — Cliente: Medidas**: tabela `medidas_cliente` (chave-valor livre), seção na página de detalhes do cliente.
+- [x] **Fase 7 — Agenda**: módulo novo, sem tabela própria — grid semanal derivado de `Trabalho.data_entrega_prevista`/`data_prova`.
+- [x] **Fase 8 — Recebimentos**: módulo novo, agrega `Pagamento` + sinal do Trabalho por mês, mais lista de trabalhos com saldo pendente.
+- [x] **Fase 9 — Regressão e fechamento**: suíte de testes (72 testes), Pint e build verdes; docs atualizados. Após uma primeira entrega, comparação lado a lado com `prototipo1.png`/`prototipo2.png` revelou várias divergências visuais/estruturais (dashboard com 4 cards em vez de 3 + CTA "Novo trabalho", nav "Receber" em vez de "Recebimentos", tipo de peça em `<select>` em vez de blocos com ícone, cliente sem abas, login sem fundo rosado) — todas corrigidas numa segunda rodada de ajuste fino.

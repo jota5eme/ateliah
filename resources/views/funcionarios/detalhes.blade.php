@@ -1,182 +1,136 @@
 @extends('layout.app')
 
-@section('title', 'Detalhes do Funcionário - ' . $funcionario->name)
-@section('page-title', 'Funcionários') {{-- Mantendo "Funcionários" como page-title principal --}}
+@section('title', $funcionario->name . ' - Ateliah')
+@section('page-title', 'Funcionário / ' . $funcionario->name)
+
+@php
+    $cargoLabels = [
+        'costureiro' => 'Costureiro(a)',
+        'atendente' => 'Atendente',
+        'gerente' => 'Gerente',
+        'administrativo' => 'Administrativo',
+    ];
+    $departamentoLabels = [
+        'producao' => 'Produção',
+        'atendimento' => 'Atendimento',
+        'administrativo' => 'Administrativo',
+    ];
+    $nivelLabels = [
+        'administrador' => 'Administrador',
+        'gerente' => 'Gerente',
+        'funcionario' => 'Atendente',
+    ];
+@endphp
 
 @section('content')
 
-<div class="flex flex-1 overflow-hidden">
-
-    <!-- Sidebar Secundária (Funcionalidades) -->
-    <aside class="hidden md:flex md:flex-col w-72 border-r border-gray-200 bg-white rounded-lg shadow-lg mr-6"> {{-- Largura e margem ajustadas --}}
-        <div class="pt-6 pb-2 px-4">
-            <h3 class="text-lg font-semibold text-gray-800"><i class="fas fa-cogs mr-2 text-indigo-600"></i>Ações</h3> {{-- Título da sidebar --}}
+    @if (session('success'))
+        <div class="bg-success/10 border border-success text-success p-4 rounded-xl mb-4" role="alert">
+            {{ session('success') }}
         </div>
-        <nav class="flex-1 px-4 py-2 space-y-1">
+    @endif
+
+    <div class="space-y-6">
+        {{-- Cabeçalho: avatar + dados (sem cartão) + nível de acesso (cartão à parte) --}}
+        <div class="flex flex-wrap items-center gap-6 justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-full bg-ateliah-100 text-primary flex items-center justify-center text-2xl font-semibold flex-shrink-0 overflow-hidden">
+                    @if ($funcionario->photo)
+                        <img class="w-20 h-20 object-cover" src="{{ asset('storage/' . $funcionario->photo) }}" alt="{{ $funcionario->name }}">
+                    @else
+                        {{ strtoupper(substr($funcionario->name, 0, 1)) }}
+                    @endif
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <p class="text-lg font-semibold text-ateliah-900">{{ $funcionario->name }}</p>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ateliah-100 text-primary">
+                            {{ $cargoLabels[$funcionario->cargo] ?? '---' }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500">Membro desde {{ $funcionario->created_at->format('d/m/Y') }}</p>
+                    <p class="text-sm text-gray-600 mt-1">
+                        <i class="fas fa-phone text-ateliah-300 mr-1"></i>{{ $funcionario->telefone ?? '---' }}
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        <i class="fas fa-envelope text-ateliah-300 mr-1"></i>{{ $funcionario->email ?? '---' }}
+                    </p>
+                </div>
+            </div>
+            <div class="bg-white border border-border rounded-2xl shadow-soft px-8 py-5 text-center">
+                <p class="text-lg font-semibold text-primary">{{ $nivelLabels[$funcionario->nivel_acesso] ?? ucfirst($funcionario->nivel_acesso) }}</p>
+                <p class="text-xs text-gray-500">Nível de acesso</p>
+            </div>
+        </div>
+
+        {{-- Dados --}}
+        <div class="bg-white border border-border rounded-2xl shadow-soft p-6 space-y-6">
+            <div>
+                <h3 class="text-sm font-semibold text-ateliah-900 mb-3"><i class="fas fa-id-card-alt mr-2 text-ateliah-300"></i>Informações Pessoais</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                    <div>
+                        <p class="text-gray-500">Usuário (login)</p>
+                        <p class="font-medium text-gray-800">{{ $funcionario->usuario }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">CPF</p>
+                        <p class="font-medium text-gray-800">{{ $funcionario->cpf ?? '---' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Data de Nascimento</p>
+                        <p class="font-medium text-gray-800">{{ $funcionario->data_nascimento ? \Carbon\Carbon::parse($funcionario->data_nascimento)->format('d/m/Y') : '---' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Gênero</p>
+                        <p class="font-medium text-gray-800">{{ $funcionario->genero ? ucfirst(str_replace('_', ' ', $funcionario->genero)) : '---' }}</p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <p class="text-gray-500">Endereço</p>
+                        <p class="font-medium text-gray-800">
+                            {{ $funcionario->endereco ?? '---' }}
+                            @if ($funcionario->cidade || $funcionario->estado)
+                                — {{ $funcionario->cidade }}{{ $funcionario->cidade && $funcionario->estado ? '/' : '' }}{{ $funcionario->estado }}
+                            @endif
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-border pt-6">
+                <h3 class="text-sm font-semibold text-ateliah-900 mb-3"><i class="fas fa-briefcase mr-2 text-ateliah-300"></i>Informações Profissionais</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                    <div>
+                        <p class="text-gray-500">Cargo</p>
+                        <p class="font-medium text-gray-800">{{ $cargoLabels[$funcionario->cargo] ?? '---' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Departamento</p>
+                        <p class="font-medium text-gray-800">{{ $departamentoLabels[$funcionario->departamento] ?? '---' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Data de Admissão</p>
+                        <p class="font-medium text-gray-800">{{ $funcionario->data_admissao ? \Carbon\Carbon::parse($funcionario->data_admissao)->format('d/m/Y') : '---' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Salário</p>
+                        <p class="font-medium text-gray-800">{{ $funcionario->salario ? 'R$ ' . number_format($funcionario->salario, 2, ',', '.') : '---' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-4">
             <a href="{{ route('funcionarios.index') }}"
-               class="flex items-center px-3 py-2 text-sm font-medium rounded-md group text-gray-700 hover:bg-indigo-100 hover:text-indigo-600">
-                <i class="fas fa-arrow-left mr-3 text-gray-500 group-hover:text-indigo-500"></i>
-                <span>Voltar para Lista</span>
+                class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-border rounded-xl hover:bg-gray-50">
+                Voltar
             </a>
             @can('update', $funcionario)
-            <a href="{{ route('funcionarios.editar_funcionarios', $funcionario->id) }}"
-               class="flex items-center px-3 py-2 text-sm font-medium rounded-md group text-gray-700 hover:bg-indigo-100 hover:text-indigo-600">
-                <i class="fas fa-edit mr-3 text-gray-500 group-hover:text-indigo-500"></i>
-                <span>Editar Funcionário</span>
-            </a>
-            <form action="{{ route('funcionarios.destroy', $funcionario->id) }}" method="POST" class="w-full" onsubmit="return confirm('Tem certeza que deseja excluir este funcionário? Esta ação não pode ser desfeita.');">
-                @csrf
-                @method('DELETE')
-                <button type="submit"
-                   class="w-full flex items-center px-3 py-2 text-sm font-medium rounded-md group text-red-600 hover:bg-red-100 hover:text-red-700">
-                    <i class="fas fa-trash-alt mr-3 text-red-500 group-hover:text-red-600"></i>
-                    <span>Excluir Funcionário</span>
-                </button>
-            </form>
+                <a href="{{ route('funcionarios.editar_funcionarios', $funcionario->id) }}"
+                    class="px-6 py-2.5 text-sm font-medium text-white bg-primary rounded-xl shadow-sm hover:bg-primary-dark">
+                    <i class="fas fa-edit mr-2"></i>Editar
+                </a>
             @endcan
-            {{-- Adicionar mais links de ação relacionados ao funcionário aqui, se necessário --}}
-        </nav>
-    </aside>
-
-    <!-- Conteúdo Principal -->
-    <main class="flex-1 overflow-y-auto p-6"> {{-- Padding ajustado --}}
-        <div class="bg-white shadow-xl rounded-lg">
-            <!-- Header do Perfil com Foto -->
-            <div class="bg-gradient-to-r from-indigo-600 to-purple-700 p-6 sm:p-8 rounded-t-lg">
-                <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
-                    <div class="flex-shrink-0">
-                        @if($funcionario->photo)
-                            <img class="h-28 w-28 md:h-32 md:w-32 rounded-full object-cover border-4 border-white shadow-md" src="{{ asset('storage/' . $funcionario->photo) }}" alt="Foto de {{ $funcionario->name }}">
-                        @else
-                            <div class="flex items-center justify-center h-28 w-28 md:h-32 md:w-32 rounded-full bg-indigo-400 border-4 border-white shadow-md text-white text-5xl font-semibold">
-                                {{ strtoupper(substr($funcionario->name, 0, 1)) }}
-                            </div>
-                        @endif
-                    </div>
-                    <div class="text-center sm:text-left flex-grow">
-                        <h1 class="text-2xl md:text-3xl font-bold text-white leading-tight">{{ $funcionario->name }}</h1>
-                        <p class="text-md text-indigo-200">{{ $funcionario->cargo ?? 'Cargo não especificado' }}</p>
-                        <p class="text-sm text-indigo-300 mt-1"><i class="fas fa-envelope mr-1.5"></i>{{ $funcionario->email }}</p>
-                        @if($funcionario->telefone)
-                            <p class="text-sm text-indigo-300 mt-1"><i class="fas fa-phone mr-1.5"></i>{{ $funcionario->telefone }}</p>
-                        @endif
-                    </div>
-                    <div class="flex-shrink-0 text-center sm:text-right">
-                         <p class="text-xs text-indigo-200 mt-2">Membro desde: {{ $funcionario->created_at->format('d/m/Y') }}</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Detalhes do Funcionário em Seções -->
-            <div class="p-6 space-y-8">
-
-                <!-- Seção: Informações Pessoais -->
-                <section>
-                    <div class="flex items-center mb-4">
-                        <i class="fas fa-id-card-alt text-xl text-indigo-600 mr-3"></i>
-                        <h2 class="text-xl font-semibold text-gray-800">Informações Pessoais</h2>
-                    </div>
-                    <dl class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6 bg-gray-50 p-4 rounded-md border border-gray-200">
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Nome de Usuário (Login)</dt>
-                            <dd class="mt-1 text-sm text-gray-900 font-medium">{{ $funcionario->usuario }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">CPF</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->cpf ?? 'Não informado' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Data de Nascimento</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->data_nascimento ? \Carbon\Carbon::parse($funcionario->data_nascimento)->format('d/m/Y') : 'Não informada' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Gênero</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->genero ? ucfirst($funcionario->genero) : 'Não informado' }}</dd>
-                        </div>
-                    </dl>
-                </section>
-
-                <!-- Seção: Endereço -->
-                <section>
-                    <div class="flex items-center mb-4">
-                        <i class="fas fa-map-marked-alt text-xl text-indigo-600 mr-3"></i>
-                        <h2 class="text-xl font-semibold text-gray-800">Endereço</h2>
-                    </div>
-                    <dl class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6 bg-gray-50 p-4 rounded-md border border-gray-200">
-                        <div class="lg:col-span-3"> {{-- Endereço completo ocupando mais espaço --}}
-                            <dt class="text-sm font-medium text-gray-500">Logradouro e Número</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->endereco ?? 'Não informado' }}{{ $funcionario->numero_endereco ? ', ' . $funcionario->numero_endereco : '' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Complemento</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->complemento_endereco ?? 'N/A' }}</dd>
-                        </div>
-                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Bairro</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->bairro ?? 'Não informado' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Cidade</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->cidade ?? 'Não informada' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Estado</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->estado ?? 'Não informado' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">CEP</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->cep ?? 'Não informado' }}</dd>
-                        </div>
-                    </dl>
-                </section>
-
-                <!-- Seção: Informações Profissionais -->
-                <section>
-                    <div class="flex items-center mb-4">
-                        <i class="fas fa-briefcase text-xl text-indigo-600 mr-3"></i>
-                        <h2 class="text-xl font-semibold text-gray-800">Informações Profissionais</h2>
-                    </div>
-                    <dl class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6 bg-gray-50 p-4 rounded-md border border-gray-200">
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Cargo</dt>
-                            <dd class="mt-1 text-sm text-gray-900 font-medium">{{ $funcionario->cargo ?? 'Não informado' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Departamento</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->departamento ?? 'Não informado' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Data de Admissão</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->data_admissao ? \Carbon\Carbon::parse($funcionario->data_admissao)->format('d/m/Y') : 'Não informada' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Salário</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $funcionario->salario ? 'R$ ' . number_format($funcionario->salario, 2, ',', '.') : 'Não informado' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">Nível de Acesso</dt>
-                            <dd class="mt-1 text-sm text-gray-900 font-semibold text-indigo-700">{{ $funcionario->nivel_acesso ? ucfirst($funcionario->nivel_acesso) : 'Não definido' }}</dd>
-                        </div>
-                    </dl>
-                </section>
-
-                <!-- Botões de Ação no final da página -->
-                <div class="mt-10 pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-end space-y-3 sm:space-y-0 sm:space-x-4">
-                     @can('update', $funcionario)
-                    <a href="{{ route('funcionarios.editar_funcionarios', $funcionario->id) }}"
-                       class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                        <i class="fas fa-pencil-alt -ml-1 mr-2"></i>
-                        Editar Funcionário
-                    </a>
-                     @endcan
-                     <a href="{{ route('funcionarios.index') }}"
-                       class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                        <i class="fas fa-list-ul -ml-1 mr-2"></i>
-                        Voltar para Lista
-                    </a>
-                </div>
-            </div>
         </div>
-    </main>
-</div>
+    </div>
+
 @endsection

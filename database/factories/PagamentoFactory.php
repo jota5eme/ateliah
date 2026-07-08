@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Ordem;
+use App\Models\Trabalho;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,7 +13,7 @@ class PagamentoFactory extends Factory
     public function definition(): array
     {
         return [
-            'ordem_id' => Ordem::factory(),
+            'trabalho_id' => Trabalho::factory(),
             'valor' => fake()->randomFloat(2, 10, 200),
             'forma_pagamento' => fake()->randomElement(['dinheiro', 'cartao_debito', 'cartao_credito', 'pix', 'transferencia']),
             'data_pagamento' => fake()->dateTimeBetween('-1 month', 'now'),

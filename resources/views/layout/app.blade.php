@@ -7,6 +7,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="shortcut icon" href="{{ asset('img/favicon.ico') }}" type="image/x-icon">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 
     <title>@yield('title', 'Ateliah - Dashboard')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js','resources/css/kanban.css'])
@@ -14,117 +17,110 @@
     @yield('styles')
 </head>
 
-<body class="bg-gray-100">
-    <div class="flex h-screen overflow-hidden">
-        <div class="hidden md:flex md:flex-shrink-0">
-            <div class="flex flex-col w-64 bg-gray-800">
-                <div class="flex items-center justify-center h-16 px-4 bg-[#3B2B63]">
-                    <h1 class="text-xl font-bold text-white">Ateliah</h1>
-                </div>
-                <div class="flex flex-col flex-1 overflow-y-auto "
-                    style="background-image: url('{{ asset('img/dashboard.png') }}');">
-                    <nav class="flex-1 px-2 py-4 space-y-1 bg-white/40 backdrop-blur-xs">
-                        <a href="{{ route('dashboard.index') }}"
-                            class="flex items-center px-2 py-2 text-sm font-medium rounded-md
-           {{ request()->routeIs('dashboard.index') ? 'bg-[#6C4AB6] text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                            <i class="mr-3 fas fa-tachometer-alt"></i>
-                            Dashboard
-                        </a>
+<body class="bg-surface font-sans text-text">
+    <div class="flex min-h-screen">
+        <!-- Sidebar fixa — ver prototipo/conceito.md, seção "2. Sidebar (menu)" -->
+        <aside class="hidden md:flex flex-col w-64 h-screen sticky top-0 bg-primary p-5 flex-shrink-0 overflow-y-auto">
+            <h1 class="font-script text-4xl text-white px-2 mb-8">Ateliah</h1>
 
-                        <a href="{{ route('dashboard.clientes') }}"
-                            class="flex items-center px-2 py-2 text-sm font-medium rounded-md
-           {{ request()->routeIs('dashboard.clientes') ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                            <i class="mr-3 fas fa-users"></i>
-                            Clientes
-                        </a>
+            <nav class="flex-1 space-y-1">
+                <a href="{{ route('dashboard.index') }}"
+                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+           {{ request()->routeIs('dashboard.index') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
+                    <i class="mr-3 fas fa-fw fa-house"></i>
+                    Meu Ateliê
+                </a>
 
-                        <a href="{{ route('funcionarios.index') }}"
-                            class="flex items-center px-2 py-2 text-sm font-medium rounded-md
-           {{ request()->routeIs('funcionarios.*') ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                            <i class="mr-3 fas fa-user-tie"></i>
-                            Funcionários
-                        </a>
+                <a href="{{ route('trabalhos.index') }}"
+                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+           {{ request()->routeIs('trabalhos.*') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
+                    <i class="mr-3 fas fa-fw fa-shirt"></i>
+                    Trabalhos
+                </a>
 
-                        <a href="{{ route('ordens_servicos.index') }}"
-                            class="flex items-center px-2 py-2 text-sm font-medium rounded-md
-           {{ request()->routeIs('ordens_servicos.*') ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                            <i class="mr-3 fas fa-clipboard-list"></i>
-                            Ordens de Serviço
-                        </a>
+                <a href="{{ route('dashboard.clientes') }}"
+                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+           {{ request()->routeIs('dashboard.clientes') || request()->routeIs('clientes.*') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
+                    <i class="mr-3 fas fa-fw fa-users"></i>
+                    Clientes
+                </a>
 
-                        <a href="{{ route('dashboard.configuracoes') }}"
-                            class="flex items-center px-2 py-2 text-sm font-medium rounded-md
-           {{ request()->routeIs('dashboard.configuracoes') ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                            <i class="mr-3 fas fa-cog"></i>
-                            Configurações
-                        </a>
-                    </nav>
+                <a href="{{ route('agenda.index') }}"
+                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+           {{ request()->routeIs('agenda.*') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
+                    <i class="mr-3 fas fa-fw fa-calendar-days"></i>
+                    Agenda
+                </a>
 
-                </div>
-                <div class="flex items-center justify-between p-4 border-t border-gray-700">
-                    <div class="flex items-center">
-                        <div class="flex items-center">
-                            <div
-                                class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-gray-100 rounded-full dark:bg-gray-600">
-                                @if ($funcionario->photo)
-                                    <img class="h-10 w-10 rounded-full object-cover"
-                                        src="{{ asset('storage/' . $funcionario->photo) }}"
-                                        alt="{{ $funcionario->name }}" />
-                                @else
-                                    <span class="font-medium text-gray-600 dark:text-gray-300">
-                                        {{ substr($funcionario->name ?? 'User', 0, 2) }}
-                                    </span>
-                                @endif
-                            </div>
-                            <div class="ml-3">
-                                <p class="text-sm font-medium text-white">{{ Auth::user()->name }}</p>
-                                <p class="text-xs font-medium text-gray-400">{{ $funcionario->cargo ?? 'N/A' }}</p>
-                            </div>
-                        </div>
+                <a href="{{ route('recebimentos.index') }}"
+                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+           {{ request()->routeIs('recebimentos.*') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
+                    <i class="mr-3 fas fa-fw fa-wallet"></i>
+                    Recebimentos
+                </a>
+
+                <div class="my-3 border-t border-white/10"></div>
+
+                <a href="{{ route('funcionarios.index') }}"
+                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+           {{ request()->routeIs('funcionarios.*') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
+                    <i class="mr-3 fas fa-fw fa-id-badge"></i>
+                    Funcionários
+                </a>
+
+                <a href="{{ route('dashboard.configuracoes') }}"
+                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+           {{ request()->routeIs('dashboard.configuracoes') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
+                    <i class="mr-3 fas fa-fw fa-gear"></i>
+                    Configurações
+                </a>
+            </nav>
+
+            <div class="pt-4 mt-4 border-t border-white/10">
+                <div class="flex items-center gap-3 px-2 mb-3">
+                    <div class="relative inline-flex items-center justify-center w-9 h-9 overflow-hidden bg-white/15 rounded-full flex-shrink-0">
+                        @if ($funcionario->photo)
+                            <img class="h-9 w-9 rounded-full object-cover" src="{{ asset('storage/' . $funcionario->photo) }}" alt="{{ $funcionario->name }}" />
+                        @else
+                            <span class="text-sm font-medium text-white">{{ substr($funcionario->name ?? 'A', 0, 1) }}</span>
+                        @endif
                     </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="text-gray-400 hover:text-white">
-                            <i class="fas fa-sign-out-alt"></i>
-                        </button>
-                    </form>
+                    <p class="text-sm font-medium text-white truncate">{{ Auth::user()->name }}</p>
                 </div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="flex items-center px-2 py-1.5 text-xs font-medium text-white/60 hover:text-white">
+                        <i class="mr-2 fas fa-fw fa-arrow-right-from-bracket"></i>
+                        Sair
+                    </button>
+                </form>
             </div>
-        </div>
+        </aside>
 
-        <div class="flex flex-col flex-1 overflow-hidden  ">
-            <header class="flex items-center justify-between h-16 px-6 bg-white border-b border-gray-200">
-                <div class="flex items-center">
-                    <button class="text-gray-500 md:hidden">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                    <h2 class="ml-4 text-xl font-semibold text-gray-800">@yield('page-title', 'Dashboard')</h2>
-                </div>
-                <div class="flex items-center">
-                    <button class="p-1 mr-4 text-gray-500 rounded-full hover:bg-gray-100">
-                        <!-- <i class="fas fa-bell"></i>-->
-                    </button>
-                    <div class="relative ml-1">
-                        <div
-                            class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-gray-100 rounded-full dark:bg-gray-600">
-                            @if ($funcionario->photo)
-                                <img class="h-10 w-10 rounded-full object-cover"
-                                    src="{{ asset('storage/' . $funcionario->photo) }}"
-                                    alt="{{ $funcionario->name }}" />
-                            @else
-                                <span class="font-medium text-gray-600 dark:text-gray-300">
-                                    {{ substr($funcionario->name ?? 'User', 0, 2) }}
-                                </span>
-                            @endif
-                        </div>
+        <!-- Área principal — sem barra superior tradicional; cada página começa com seu próprio título -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-8">
+            <div class="max-w-[1500px] mx-auto">
+                <header class="flex items-center justify-between gap-4 mb-8 flex-wrap">
+                    <div>
+                        <h2 class="text-3xl font-semibold tracking-tight text-ateliah-900">@yield('page-title', 'Meu Ateliê')</h2>
+                        @hasSection('page-subtitle')
+                            <p class="text-sm text-gray-500 mt-1">@yield('page-subtitle')</p>
+                        @endif
                     </div>
-                </div>
-            </header>
+                    <div class="flex items-center gap-2">
+                        <button type="button" class="w-11 h-11 flex items-center justify-center rounded-xl border border-border text-gray-500 hover:bg-gray-50" title="Buscar">
+                            <i class="fas fa-magnifying-glass"></i>
+                        </button>
+                        <button type="button" class="w-11 h-11 flex items-center justify-center rounded-xl border border-border text-gray-500 hover:bg-gray-50" title="Notificações">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        @yield('page-actions')
+                    </div>
+                </header>
 
-            <main class="flex-1 overflow-y-auto p-6 bg-white/38 backdrop-blur-md ">
                 @yield('content')
-            </main>
-        </div>
+            </div>
+        </main>
     </div>
     @yield('js') {{-- Se você precisar de JavaScript específico para alguma página --}}
 </body>

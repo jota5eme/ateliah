@@ -24,8 +24,8 @@ class TipoServico extends Model
         ];
     }
 
-    public function itensServico()
+    public function servicos()
     {
-        return $this->hasMany(ItemServico::class);
+        return $this->hasMany(Servico::class);
     }
 }

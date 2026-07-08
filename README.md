@@ -21,7 +21,7 @@ Sistema de gestão para ateliês/oficinas de costura: cadastro de clientes, func
 - CRUD de Tipos de Serviço (em Configurações)
 - Dashboard com totais por status, clientes recentes, OS recentes e tipos de serviço mais realizados
 
-> Ver [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) para o que ainda está incompleto, e [docs/ROADMAP.md](docs/ROADMAP.md) para o histórico de profissionalização do projeto (Camadas 1, 2 e 3 já concluídas).
+> Ver [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) para o que ainda está incompleto, [docs/ROADMAP.md](docs/ROADMAP.md) para o histórico de profissionalização do projeto (Camadas 1, 2 e 3 já concluídas), e [docs/UI_UX_AUDIT.md](docs/UI_UX_AUDIT.md) para a auditoria de consistência visual e o plano de padronização das telas.
 
 ## Como rodar localmente
 

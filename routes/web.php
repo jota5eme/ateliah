@@ -1,13 +1,15 @@
 <?php
 
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FuncionarioController;
-use App\Http\Controllers\OrdemController;
+use App\Http\Controllers\MedidaClienteController;
 use App\Http\Controllers\PagamentoController;
+use App\Http\Controllers\RecebimentoController;
 use App\Http\Controllers\TipoServicoController;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\TrabalhoController;
 use Illuminate\Support\Facades\Route;
 
 // Rota da página inicial
@@ -19,7 +21,7 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::controller(AuthController::class)->group(function () {
         Route::get('/login', 'showLoginForm')->name('login');
-        Route::post('/login', 'login');
+        Route::post('/login', 'login')->middleware('throttle:5,1');
 
         Route::get('/esqueci-senha', 'showForgotPasswordForm')->name('password.request');
         Route::post('/esqueci-senha', 'sendResetLink')->name('password.email');
@@ -54,7 +56,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/cadastrar', [FuncionarioController::class, 'FuncionariosExibirCadastrar'])->name('funcionarios.cadastrar_funcionarios');
         Route::get('/{funcionario}/editar_funcionarios', [FuncionarioController::class, 'edit'])->name('funcionarios.editar_funcionarios');
         Route::put('/{funcionario}', [FuncionarioController::class, 'update'])->name('funcionarios.update');
-        // Route::delete('/excluir_funcionarios', [FuncionarioController::class, 'destroy'])->name('funcionarios.destroy');
         Route::post('/', [FuncionarioController::class, 'store'])->name('funcionarios.store');
         Route::get('/{funcionario}', [FuncionarioController::class, 'show'])->name('funcionarios.show');
         Route::delete('/excluir_funcionario/{funcionario}', [FuncionarioController::class, 'destroy'])->name('funcionarios.destroy');
@@ -67,35 +68,36 @@ Route::middleware('auth')->group(function () {
         Route::get('/{cliente}', [ClientController::class, 'show'])->name('clientes.show');
         Route::get('/{cliente}/editar_clientes', [ClientController::class, 'edit'])->name('clientes.editar_clientes');
         Route::put('/{cliente}', [ClientController::class, 'update'])->name('clientes.update');
-        // routes/web.php
-        Route::get('/{cliente}/excluir_clientes', [ClientController::class, 'excluirCliente'])->name('clientes.excluir_clientes');
         Route::delete('/{cliente}', [ClientController::class, 'destroy'])->name('clientes.destroy');
 
         Route::put('/{cliente}/ativar', [ClientController::class, 'ativar'])->name('clientes.ativar');
         Route::put('/{cliente}/inativar', [ClientController::class, 'inativar'])->name('clientes.inativar');
+
+        Route::post('/{cliente}/medidas', [MedidaClienteController::class, 'store'])->name('clientes.medidas.store');
+        Route::delete('/{cliente}/medidas/{medida}', [MedidaClienteController::class, 'destroy'])->name('clientes.medidas.destroy');
     });
 
-    // Rotas de páginas de Ordens de Serviço
-    Route::middleware('auth', 'can:viewAny,App\Models\Ordem')->prefix('ordens_servicos')->group(function () {
-        Route::get('/', [OrdemController::class, 'index'])->name('ordens_servicos.index');
-        Route::get('/cadastrar_ordem', [OrdemController::class, 'cadastrarOrdem'])->name('ordens_servicos.cadastrar_ordem');
-        Route::post('/', [OrdemController::class, 'store'])->name('ordens_servicos.store');
-        Route::get('/editar_ordem/{ordem}/', [OrdemController::class, 'editar'])->name('ordens_servicos.editar_ordem');
-        Route::put('/{ordem}', [OrdemController::class, 'update'])->name('ordens_servicos.update');
-        Route::delete('/excluir_ordem/{ordem}', [OrdemController::class, 'destroy'])->name('ordens_servicos.destroy');
-        Route::get('/{ordem}', [OrdemController::class, 'show'])->name('ordens_servicos.show');
-        Route::patch('/{ordem}', [OrdemController::class, 'updateOrdemStatus'])
-            ->name('ordens_servicos.updateOrdemStatus');
+    // Rotas de páginas de Trabalhos
+    Route::middleware('auth', 'can:viewAny,App\Models\Trabalho')->prefix('trabalhos')->group(function () {
+        Route::get('/', [TrabalhoController::class, 'index'])->name('trabalhos.index');
+        Route::get('/cadastrar_trabalho', [TrabalhoController::class, 'cadastrarTrabalho'])->name('trabalhos.cadastrar_trabalho');
+        Route::post('/', [TrabalhoController::class, 'store'])->name('trabalhos.store');
+        Route::get('/editar_trabalho/{trabalho}/', [TrabalhoController::class, 'editar'])->name('trabalhos.editar_trabalho');
+        Route::put('/{trabalho}', [TrabalhoController::class, 'update'])->name('trabalhos.update');
+        Route::delete('/excluir_trabalho/{trabalho}', [TrabalhoController::class, 'destroy'])->name('trabalhos.destroy');
+        Route::get('/{trabalho}', [TrabalhoController::class, 'show'])->name('trabalhos.show');
+        Route::patch('/{trabalho}', [TrabalhoController::class, 'updateTrabalhoStatus'])
+            ->name('trabalhos.updateTrabalhoStatus');
+        Route::patch('/{trabalho}/reabrir', [TrabalhoController::class, 'reabrir'])
+            ->name('trabalhos.reabrir')
+            ->middleware('can:reabrir,trabalho');
 
-        Route::post('/{ordem}/pagamentos', [PagamentoController::class, 'store'])->name('ordens_servicos.pagamentos.store');
-        Route::delete('/{ordem}/pagamentos/{pagamento}', [PagamentoController::class, 'destroy'])->name('ordens_servicos.pagamentos.destroy');
+        Route::post('/{trabalho}/pagamentos', [PagamentoController::class, 'store'])->name('trabalhos.pagamentos.store');
+        Route::delete('/{trabalho}/pagamentos/{pagamento}', [PagamentoController::class, 'destroy'])->name('trabalhos.pagamentos.destroy');
 
-        Route::get('/{ordem}/pdf', [OrdemController::class, 'gerarPdf'])->name('ordens_servicos.pdf');
+        Route::get('/{trabalho}/pdf', [TrabalhoController::class, 'gerarPdf'])->name('trabalhos.pdf');
     });
 
-    Route::get('/debug-user', function () {
-        $user = Auth::user();
-
-        return $user ? $user->nivel_acesso : 'Não logado';
-    })->middleware('auth');
+    Route::middleware('auth', 'can:viewAny,App\Models\Trabalho')->get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
+    Route::middleware('auth', 'can:viewAny,App\Models\Trabalho')->get('/receber', [RecebimentoController::class, 'index'])->name('recebimentos.index');
 });

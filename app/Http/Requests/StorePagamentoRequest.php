@@ -13,10 +13,10 @@ class StorePagamentoRequest extends FormRequest
 
     public function rules(): array
     {
-        $ordem = $this->route('ordem');
+        $trabalho = $this->route('trabalho');
 
         return [
-            'valor' => ['required', 'numeric', 'min:0.01', 'max:'.$ordem->valor_restante],
+            'valor' => ['required', 'numeric', 'min:0.01', 'max:'.$trabalho->valor_restante],
             'forma_pagamento' => 'required|in:dinheiro,cartao_debito,cartao_credito,pix,transferencia',
             'data_pagamento' => 'nullable|date',
             'observacoes' => 'nullable|string',
@@ -26,7 +26,7 @@ class StorePagamentoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'valor.max' => 'O valor do pagamento não pode ultrapassar o valor restante da Ordem de Serviço (R$ :max).',
+            'valor.max' => 'O valor do pagamento não pode ultrapassar o valor restante do Trabalho (R$ :max).',
         ];
     }
 }

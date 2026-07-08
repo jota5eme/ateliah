@@ -33,8 +33,8 @@ class UserFactory extends Factory
             'cpf' => fake()->unique()->numerify('###.###.###-##'),
             'telefone' => fake()->numerify('(##) #####-####'),
             'nivel_acesso' => fake()->randomElement(['funcionario', 'gerente', 'administrador']),
-            'cargo' => fake()->jobTitle(),
-            'departamento' => fake()->randomElement(['Atendimento', 'Costura', 'Administrativo']),
+            'cargo' => fake()->randomElement(['costureiro', 'atendente', 'gerente', 'administrativo']),
+            'departamento' => fake()->randomElement(['producao', 'atendimento', 'administrativo']),
             'data_admissao' => fake()->dateTimeBetween('-3 years', 'now'),
         ];
     }

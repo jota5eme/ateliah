@@ -24,13 +24,13 @@
             </p>
 
             @if (session('success'))
-                <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+                <div class="mb-4 p-4 bg-success/10 border border-success text-success rounded">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                <div class="mb-4 p-4 bg-error/10 border border-error text-error rounded">
                     <ul class="list-disc pl-5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -45,13 +45,13 @@
                 <div>
                     <label for="email" class="block text-sm font-medium">Email</label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}"
-                        class="w-full px-5 py-3 mt-1 border text-sm border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 transition duration-200 ease-in-out"
+                        class="w-full px-5 py-3 mt-1 border text-sm border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-primary transition duration-200 ease-in-out"
                         required autofocus>
                 </div>
 
                 <div>
                     <button type="submit"
-                        class="w-full px-5 py-3 text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-300 ease-in-out">
+                        class="w-full px-5 py-3 text-white bg-primary rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition duration-300 ease-in-out">
                         <i class="fas fa-paper-plane mr-2"></i>
                         Enviar link de redefinição
                     </button>
@@ -59,7 +59,7 @@
             </form>
 
             <p class="mt-6 text-sm text-center">
-                <a href="{{ route('login') }}" class="text-indigo-700 hover:underline">
+                <a href="{{ route('login') }}" class="text-primary hover:underline">
                     <i class="fas fa-arrow-left mr-1"></i>Voltar para o login
                 </a>
             </p>

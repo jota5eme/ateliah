@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class FuncionarioTest extends TestCase
@@ -24,10 +25,37 @@ class FuncionarioTest extends TestCase
             'password' => 'senha123',
             'cpf' => '999.888.777-66',
             'nivel_acesso' => 'funcionario',
+            'cargo' => 'atendente',
+            'departamento' => 'atendimento',
         ]);
 
         $response->assertRedirect(route('funcionarios.index'));
         $this->assertDatabaseHas('users', ['usuario' => 'func.teste']);
+    }
+
+    public function test_creating_a_funcionario_persists_endereco(): void
+    {
+        // Regressão: o formulário de cadastro tinha campos separados de
+        // numero/complemento/bairro que a StoreFuncionarioRequest nunca validava
+        // nem o controller lia — eram descartados silenciosamente. O formulário
+        // foi simplificado pra um único campo "endereco", que precisa persistir.
+        $response = $this->actingAs($this->admin())->post('/funcionarios', [
+            'name' => 'Funcionario Endereco',
+            'usuario' => 'func.endereco',
+            'email' => 'func.endereco@teste.com',
+            'password' => 'senha123',
+            'cpf' => '111.222.333-44',
+            'nivel_acesso' => 'funcionario',
+            'cargo' => 'atendente',
+            'departamento' => 'atendimento',
+            'endereco' => 'Rua das Palmeiras, 123, Centro',
+        ]);
+
+        $response->assertRedirect(route('funcionarios.index'));
+        $this->assertDatabaseHas('users', [
+            'usuario' => 'func.endereco',
+            'endereco' => 'Rua das Palmeiras, 123, Centro',
+        ]);
     }
 
     public function test_unauthorized_user_cannot_access_funcionarios(): void
@@ -49,10 +77,59 @@ class FuncionarioTest extends TestCase
             'email' => $funcionario->email,
             'cpf' => $funcionario->cpf,
             'nivel_acesso' => 'funcionario',
+            'cargo' => 'atendente',
+            'departamento' => 'atendimento',
         ]);
 
         $response->assertRedirect(route('funcionarios.index'));
         $this->assertDatabaseHas('users', ['id' => $funcionario->id, 'name' => 'Nome Novo']);
+    }
+
+    public function test_updating_a_funcionario_without_password_keeps_old_password(): void
+    {
+        // Regressão crítica: update() usava fill($request->all()), e o campo de
+        // senha vazio no formulário virava string vazia, que o cast 'hashed' do
+        // model transformava num hash válido — apagando a senha do funcionário
+        // toda vez que ele era editado sem trocar a senha.
+        $funcionario = User::factory()->create([
+            'usuario' => 'func.senha',
+            'password' => 'senha-original',
+            'nivel_acesso' => 'funcionario',
+        ]);
+
+        $response = $this->actingAs($this->admin())->put("/funcionarios/{$funcionario->id}", [
+            'name' => $funcionario->name,
+            'usuario' => $funcionario->usuario,
+            'email' => $funcionario->email,
+            'cpf' => $funcionario->cpf,
+            'nivel_acesso' => 'funcionario',
+            'cargo' => 'atendente',
+            'departamento' => 'atendimento',
+            'password' => '',
+        ]);
+
+        $response->assertRedirect(route('funcionarios.index'));
+        $this->assertTrue(Hash::check('senha-original', $funcionario->fresh()->password));
+    }
+
+    public function test_updating_a_funcionario_with_new_password_hashes_it(): void
+    {
+        $funcionario = User::factory()->create(['password' => 'senha-antiga', 'nivel_acesso' => 'funcionario']);
+
+        $this->actingAs($this->admin())->put("/funcionarios/{$funcionario->id}", [
+            'name' => $funcionario->name,
+            'usuario' => $funcionario->usuario,
+            'email' => $funcionario->email,
+            'cpf' => $funcionario->cpf,
+            'nivel_acesso' => 'funcionario',
+            'cargo' => 'atendente',
+            'departamento' => 'atendimento',
+            'password' => 'senha-nova-123',
+        ]);
+
+        $funcionario->refresh();
+        $this->assertTrue(Hash::check('senha-nova-123', $funcionario->password));
+        $this->assertFalse(Hash::check('senha-antiga', $funcionario->password));
     }
 
     public function test_deleting_a_funcionario_soft_deletes_it(): void

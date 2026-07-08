@@ -33,6 +33,49 @@ class ClientTest extends TestCase
         $this->assertDatabaseHas('clients', ['cpf' => '111.222.333-44']);
     }
 
+    public function test_creating_a_client_persists_numero_complemento_bairro(): void
+    {
+        // Regressão: os campos eram capturados pelo formulário e existem na
+        // tabela, mas o controller nunca os atribuía ao model — descartados
+        // silenciosamente.
+        $response = $this->actingAs($this->admin())->post('/clientes', [
+            'name' => 'Cliente Endereco',
+            'cpf' => '222.333.444-55',
+            'email' => 'endereco@teste.com',
+            'telefone' => '(11) 90000-0000',
+            'endereco' => 'Rua Teste',
+            'numero' => '123',
+            'complemento' => 'Apto 45',
+            'bairro' => 'Centro',
+            'cidade' => 'São Paulo',
+            'estado' => 'SP',
+            'cep' => '01000-000',
+        ]);
+
+        $response->assertRedirect(route('dashboard.clientes'));
+        $this->assertDatabaseHas('clients', [
+            'cpf' => '222.333.444-55',
+            'numero' => '123',
+            'complemento' => 'Apto 45',
+            'bairro' => 'Centro',
+        ]);
+    }
+
+    public function test_ativar_and_inativar_cliente_redirect_successfully(): void
+    {
+        // Regressão: os dois redirecionavam pra 'clientes.index', rota que
+        // não existe — quebrava com RouteNotFoundException.
+        $client = Client::factory()->create(['ativo' => false]);
+
+        $response = $this->actingAs($this->admin())->put(route('clientes.ativar', $client->id));
+        $response->assertRedirect(route('dashboard.clientes'));
+        $this->assertDatabaseHas('clients', ['id' => $client->id, 'ativo' => true]);
+
+        $response = $this->actingAs($this->admin())->put(route('clientes.inativar', $client->id));
+        $response->assertRedirect(route('dashboard.clientes'));
+        $this->assertDatabaseHas('clients', ['id' => $client->id, 'ativo' => false]);
+    }
+
     public function test_creating_a_client_requires_a_unique_cpf(): void
     {
         Client::factory()->create(['cpf' => '111.222.333-44']);
@@ -70,11 +113,11 @@ class ClientTest extends TestCase
         $this->assertDatabaseHas('clients', ['id' => $client->id, 'name' => 'Nome Novo']);
     }
 
-    public function test_deleting_a_client_soft_deletes_it_and_preserves_linked_ordem(): void
+    public function test_deleting_a_client_soft_deletes_it_and_preserves_linked_trabalho(): void
     {
         $client = Client::factory()->create();
         $funcionario = User::factory()->create();
-        $ordem = \App\Models\Ordem::factory()->create([
+        $trabalho = \App\Models\Trabalho::factory()->create([
             'client_id' => $client->id,
             'funcionario_id' => $funcionario->id,
         ]);
@@ -83,14 +126,14 @@ class ClientTest extends TestCase
 
         $response->assertRedirect(route('dashboard.clientes'));
         $this->assertSoftDeleted('clients', ['id' => $client->id]);
-        $this->assertDatabaseHas('ordens', ['id' => $ordem->id]);
+        $this->assertDatabaseHas('trabalhos', ['id' => $trabalho->id]);
     }
 
-    public function test_client_details_page_shows_ordem_history(): void
+    public function test_client_details_page_shows_trabalho_history(): void
     {
         $client = Client::factory()->create();
         $funcionario = User::factory()->create();
-        $ordem = \App\Models\Ordem::factory()->create([
+        $trabalho = \App\Models\Trabalho::factory()->create([
             'client_id' => $client->id,
             'funcionario_id' => $funcionario->id,
         ]);
@@ -98,16 +141,16 @@ class ClientTest extends TestCase
         $response = $this->actingAs($this->admin())->get(route('clientes.show', $client->id));
 
         $response->assertOk();
-        $response->assertSee($ordem->numero_os);
+        $response->assertSee($trabalho->numero_trabalho);
     }
 
-    public function test_client_details_page_shows_empty_state_without_ordens(): void
+    public function test_client_details_page_shows_empty_state_without_trabalhos(): void
     {
         $client = Client::factory()->create();
 
         $response = $this->actingAs($this->admin())->get(route('clientes.show', $client->id));
 
         $response->assertOk();
-        $response->assertSee('Nenhuma Ordem de Serviço registrada');
+        $response->assertSee('Nenhum Trabalho registrado');
     }
 }

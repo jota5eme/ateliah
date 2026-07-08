@@ -19,7 +19,7 @@
             </div>
 
             @if ($errors->any())
-                <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                <div class="mb-4 p-4 bg-error/10 border border-error text-error rounded">
                     <ul class="list-disc pl-5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -35,14 +35,14 @@
                 <div>
                     <label for="email" class="block text-sm font-medium">Email</label>
                     <input type="email" id="email" name="email" value="{{ old('email', $email) }}"
-                        class="w-full px-5 py-3 mt-1 border text-sm border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 transition duration-200 ease-in-out"
+                        class="w-full px-5 py-3 mt-1 border text-sm border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-primary transition duration-200 ease-in-out"
                         required autofocus>
                 </div>
 
                 <div>
                     <label for="password" class="block text-sm font-medium">Nova senha</label>
                     <input type="password" id="password" name="password"
-                        class="w-full px-5 py-3 mt-1 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 transition duration-200 ease-in-out"
+                        class="w-full px-5 py-3 mt-1 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-primary transition duration-200 ease-in-out"
                         required minlength="8">
                 </div>
 
@@ -50,13 +50,13 @@
                     <label for="password_confirmation" class="block text-sm font-medium">Confirmar nova
                         senha</label>
                     <input type="password" id="password_confirmation" name="password_confirmation"
-                        class="w-full px-5 py-3 mt-1 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 transition duration-200 ease-in-out"
+                        class="w-full px-5 py-3 mt-1 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-primary transition duration-200 ease-in-out"
                         required minlength="8">
                 </div>
 
                 <div>
                     <button type="submit"
-                        class="w-full px-5 py-3 text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-300 ease-in-out">
+                        class="w-full px-5 py-3 text-white bg-primary rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition duration-300 ease-in-out">
                         <i class="fas fa-key mr-2"></i>
                         Redefinir senha
                     </button>

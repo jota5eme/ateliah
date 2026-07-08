@@ -25,8 +25,8 @@ class AdminUserSeeder extends Seeder
                     'data_admissao' => now(),
                     'cpf' => '000.000.000-00',
                     'telefone' => '(00) 00000-0000',
-                    'cargo' => 'Administrador do Sistema',
-                    'departamento' => 'Tecnologia',
+                    'cargo' => 'administrativo',
+                    'departamento' => 'administrativo',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

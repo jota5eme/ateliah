@@ -1,1 +1,16 @@
-/* Estilos do quadro Kanban (ordens de serviço) */
+/* Kanban de Trabalhos — só o que ainda é usado como gancho de JS
+   (resources/js/pages/kanban-drag.js). O resto do visual do card já vem
+   das classes Tailwind direto em resources/views/trabalhos/index.blade.php. */
+
+.kanban-card {
+    cursor: grab;
+}
+
+.kanban-card-ghost {
+    opacity: 0.4;
+    border: 2px dashed #843d66;
+}
+
+.kanban-card-locked {
+    cursor: default;
+}
