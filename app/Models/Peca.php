@@ -12,6 +12,15 @@ class Peca extends Model
 
     protected $table = 'pecas';
 
+    /**
+     * Tipos de peça com ilustração dedicada em public/img/pecas/{tipo}.png.
+     * "outro" fica de fora de propósito: é texto livre, sem ilustração fixa.
+     */
+    public const TIPOS_COM_ILUSTRACAO = [
+        'vestido', 'calca', 'blusa', 'jaqueta',
+        'terno', 'saia', 'camisa', 'casaco', 'bermuda', 'moletom',
+    ];
+
     protected $fillable = [
         'trabalho_id',
         'tipo_peca',
@@ -41,6 +50,12 @@ class Peca extends Model
             'calca' => 'Calça',
             'blusa' => 'Blusa',
             'jaqueta' => 'Jaqueta',
+            'terno' => 'Terno',
+            'saia' => 'Saia',
+            'camisa' => 'Camisa',
+            'casaco' => 'Casaco',
+            'bermuda' => 'Bermuda',
+            'moletom' => 'Moletom',
             'outro' => $this->descricao_outro_peca ?: 'Outro',
             default => $this->tipo_peca,
         };
@@ -57,7 +72,7 @@ class Peca extends Model
      */
     public function getIlustracaoAttribute(): ?string
     {
-        if (! in_array($this->tipo_peca, ['vestido', 'calca', 'blusa', 'jaqueta'])) {
+        if (! in_array($this->tipo_peca, self::TIPOS_COM_ILUSTRACAO)) {
             return null;
         }
 

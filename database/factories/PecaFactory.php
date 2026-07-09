@@ -14,7 +14,7 @@ class PecaFactory extends Factory
     {
         return [
             'trabalho_id' => Trabalho::factory(),
-            'tipo_peca' => fake()->randomElement(['vestido', 'calca', 'blusa', 'jaqueta', 'outro']),
+            'tipo_peca' => fake()->randomElement(['vestido', 'calca', 'blusa', 'jaqueta', 'terno', 'saia', 'camisa', 'casaco', 'bermuda', 'moletom', 'outro']),
             'descricao_outro_peca' => null,
             'observacoes' => fake()->optional()->sentence(3),
         ];

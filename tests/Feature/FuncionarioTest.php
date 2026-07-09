@@ -58,6 +58,17 @@ class FuncionarioTest extends TestCase
         ]);
     }
 
+    public function test_gerente_cannot_access_funcionarios(): void
+    {
+        // Gestão de funcionários é restrita a administrador — gerente não gerencia
+        // outros funcionários (nem a si mesmo), só administrador.
+        $gerente = User::factory()->create(['nivel_acesso' => 'gerente']);
+
+        $response = $this->actingAs($gerente)->get('/funcionarios');
+
+        $response->assertForbidden();
+    }
+
     public function test_unauthorized_user_cannot_access_funcionarios(): void
     {
         $funcionario = User::factory()->create(['nivel_acesso' => 'funcionario']);

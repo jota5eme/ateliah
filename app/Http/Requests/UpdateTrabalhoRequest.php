@@ -26,7 +26,7 @@ class UpdateTrabalhoRequest extends FormRequest
 
             'pecas' => 'required|array|min:1',
             'pecas.*.id' => 'nullable|exists:pecas,id',
-            'pecas.*.tipo_peca' => 'required|in:vestido,calca,blusa,jaqueta,outro',
+            'pecas.*.tipo_peca' => 'required|in:vestido,calca,blusa,jaqueta,terno,saia,camisa,casaco,bermuda,moletom,outro',
             'pecas.*.descricao_outro_peca' => 'nullable|required_if:pecas.*.tipo_peca,outro|string',
             'pecas.*.observacoes' => 'nullable|string',
             'pecas.*.fotos' => 'nullable|array|max:4',

@@ -8,7 +8,7 @@ class UserPolicy
 {
     protected function podeGerenciar(User $user): bool
     {
-        return in_array($user->nivel_acesso, ['administrador', 'gerente']);
+        return $user->nivel_acesso === 'administrador';
     }
 
     public function viewAny(User $user): bool

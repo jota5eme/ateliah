@@ -98,12 +98,16 @@
 
                         <div>
                             <label class="block text-xs font-medium text-gray-700 mb-2">Tipo de peça <span class="text-error">*</span></label>
-                            <div class="peca-tipo-tiles grid grid-cols-5 gap-2">
-                                @foreach (['vestido' => ['fa-person-dress', 'Vestido'], 'calca' => ['fa-socks', 'Calça'], 'blusa' => ['fa-shirt', 'Blusa'], 'jaqueta' => ['fa-vest', 'Jaqueta'], 'outro' => ['fa-ellipsis', 'Outro']] as $valor => [$icone, $label])
+                            <div class="peca-tipo-tiles grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-11 gap-2">
+                                @foreach (['vestido' => 'Vestido', 'calca' => 'Calça', 'blusa' => 'Blusa', 'jaqueta' => 'Jaqueta', 'terno' => 'Terno', 'saia' => 'Saia', 'camisa' => 'Camisa', 'casaco' => 'Casaco', 'bermuda' => 'Bermuda', 'moletom' => 'Moletom', 'outro' => 'Outro'] as $valor => $label)
                                     <label class="cursor-pointer">
                                         <input type="radio" name="pecas[{{ $index }}][tipo_peca]" value="{{ $valor }}" class="peca-tipo sr-only peer" {{ $peca->tipo_peca === $valor ? 'checked' : '' }} required>
                                         <div class="flex flex-col items-center gap-1 py-3 rounded-xl border-2 border-border text-gray-500 peer-checked:border-primary peer-checked:bg-ateliah-50 peer-checked:text-primary transition">
-                                            <i class="fas {{ $icone }}"></i>
+                                            @if ($valor !== 'outro')
+                                                <img src="{{ asset('img/pecas/'.$valor.'.png') }}" alt="" class="h-7 object-contain">
+                                            @else
+                                                <i class="fas fa-ellipsis text-lg"></i>
+                                            @endif
                                             <span class="text-[11px] font-medium">{{ $label }}</span>
                                         </div>
                                     </label>
@@ -229,12 +233,16 @@
 
             <div>
                 <label class="block text-xs font-medium text-gray-700 mb-2">Tipo de peça <span class="text-error">*</span></label>
-                <div class="peca-tipo-tiles grid grid-cols-5 gap-2">
-                    @foreach (['vestido' => ['fa-person-dress', 'Vestido'], 'calca' => ['fa-socks', 'Calça'], 'blusa' => ['fa-shirt', 'Blusa'], 'jaqueta' => ['fa-vest', 'Jaqueta'], 'outro' => ['fa-ellipsis', 'Outro']] as $valor => [$icone, $label])
+                <div class="peca-tipo-tiles grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-11 gap-2">
+                    @foreach (['vestido' => 'Vestido', 'calca' => 'Calça', 'blusa' => 'Blusa', 'jaqueta' => 'Jaqueta', 'terno' => 'Terno', 'saia' => 'Saia', 'camisa' => 'Camisa', 'casaco' => 'Casaco', 'bermuda' => 'Bermuda', 'moletom' => 'Moletom', 'outro' => 'Outro'] as $valor => $label)
                         <label class="cursor-pointer">
                             <input type="radio" name="pecas[__P__][tipo_peca]" value="{{ $valor }}" class="peca-tipo sr-only peer" {{ $valor === 'vestido' ? 'checked' : '' }} required>
                             <div class="flex flex-col items-center gap-1 py-3 rounded-xl border-2 border-border text-gray-500 peer-checked:border-primary peer-checked:bg-ateliah-50 peer-checked:text-primary transition">
-                                <i class="fas {{ $icone }}"></i>
+                                @if ($valor !== 'outro')
+                                    <img src="{{ asset('img/pecas/'.$valor.'.png') }}" alt="" class="h-7 object-contain">
+                                @else
+                                    <i class="fas fa-ellipsis text-lg"></i>
+                                @endif
                                 <span class="text-[11px] font-medium">{{ $label }}</span>
                             </div>
                         </label>

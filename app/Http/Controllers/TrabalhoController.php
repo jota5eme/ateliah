@@ -80,7 +80,7 @@ class TrabalhoController extends Controller
 
     public function cadastrarTrabalho()
     {
-        $clientes = Client::orderBy('name')->get();
+        $clientes = Client::orderBy('created_at', 'desc')->get();
         $tiposServico = TipoServico::where('ativo', true)->orderBy('nome')->get();
 
         return view('trabalhos.cadastrar_trabalho', compact('clientes', 'tiposServico'));

@@ -313,7 +313,10 @@ class TrabalhoTest extends TestCase
     public function test_kanban_board_actually_renders_for_authorized_user(): void
     {
         $user = $this->funcionario();
-        $trabalho = Trabalho::factory()->create();
+        // Status travado em 'recebido': a factory sorteia status aleatório e,
+        // se cair em 'entregue' sem data_finalizacao, o trabalho fica fora da
+        // janela de 60 dias do Kanban e o assertSee abaixo falha por sorte.
+        $trabalho = Trabalho::factory()->create(['status' => 'recebido']);
 
         $response = $this->actingAs($user)->get('/trabalhos');
 

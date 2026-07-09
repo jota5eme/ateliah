@@ -61,12 +61,14 @@
 
                 <div class="my-3 border-t border-white/10"></div>
 
-                <a href="{{ route('funcionarios.index') }}"
-                    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
+                @can('viewAny', \App\Models\User::class)
+                    <a href="{{ route('funcionarios.index') }}"
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
            {{ request()->routeIs('funcionarios.*') ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10' }}">
-                    <i class="mr-3 fas fa-fw fa-id-badge"></i>
-                    Funcionários
-                </a>
+                        <i class="mr-3 fas fa-fw fa-id-badge"></i>
+                        Funcionários
+                    </a>
+                @endcan
 
                 <a href="{{ route('dashboard.configuracoes') }}"
                     class="flex items-center px-3 py-2.5 text-sm font-medium rounded-xl
