@@ -21,8 +21,6 @@ class PagamentoController extends Controller
             'observacoes' => $request->observacoes,
         ]);
 
-        $trabalho->recalcularValorRestante();
-
         return back()->with('success', 'Pagamento registrado com sucesso!');
     }
 
@@ -31,8 +29,6 @@ class PagamentoController extends Controller
         abort_unless($pagamento->trabalho_id === $trabalho->id, 404);
 
         $pagamento->delete();
-
-        $trabalho->recalcularValorRestante();
 
         return back()->with('success', 'Pagamento removido com sucesso!');
     }

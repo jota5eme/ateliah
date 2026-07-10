@@ -5,10 +5,13 @@ namespace Tests\Feature;
 use App\Models\Client;
 use App\Models\Peca;
 use App\Models\Servico;
+use App\Models\TipoPeca;
 use App\Models\TipoServico;
 use App\Models\Trabalho;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TrabalhoTest extends TestCase
@@ -64,6 +67,120 @@ class TrabalhoTest extends TestCase
         $this->assertDatabaseHas('pecas', ['tipo_peca' => 'calca']);
         $this->assertDatabaseHas('servicos', ['valor' => 120.00]);
         $this->assertDatabaseHas('servicos', ['valor' => 30.00]);
+    }
+
+    public function test_cannot_create_trabalho_with_sinal_maior_que_o_valor_total(): void
+    {
+        // Regressão: sinal_adiantamento só validava numeric|min:0, sem teto —
+        // dava pra cadastrar um sinal maior que a soma dos serviços, deixando
+        // valor_restante negativo persistido.
+        $user = $this->funcionario();
+        $client = Client::factory()->create();
+        $tipoServico = TipoServico::factory()->create();
+
+        $response = $this->actingAs($user)->post('/trabalhos', [
+            'client_id' => $client->id,
+            'data_abertura' => now()->format('Y-m-d'),
+            'data_entrega_prevista' => now()->addWeek()->format('Y-m-d'),
+            'sinal_adiantamento' => 999.00,
+            'forma_pagamento' => 'pix',
+            'pecas' => $this->payloadPecas($tipoServico),
+        ]);
+
+        $response->assertSessionHasErrors('sinal_adiantamento');
+        $this->assertDatabaseMissing('trabalhos', ['client_id' => $client->id]);
+    }
+
+    public function test_cannot_create_trabalho_with_forma_pagamento_invalida(): void
+    {
+        $user = $this->funcionario();
+        $client = Client::factory()->create();
+        $tipoServico = TipoServico::factory()->create();
+
+        $response = $this->actingAs($user)->post('/trabalhos', [
+            'client_id' => $client->id,
+            'data_abertura' => now()->format('Y-m-d'),
+            'data_entrega_prevista' => now()->addWeek()->format('Y-m-d'),
+            'forma_pagamento' => 'boleto-fantasma',
+            'pecas' => $this->payloadPecas($tipoServico),
+        ]);
+
+        $response->assertSessionHasErrors('forma_pagamento');
+    }
+
+    public function test_deleting_a_trabalho_removes_peca_photos_from_storage(): void
+    {
+        Storage::fake('public');
+        $user = $this->funcionario();
+        $client = Client::factory()->create();
+        $tipoServico = TipoServico::factory()->create();
+
+        $this->actingAs($user)->post('/trabalhos', [
+            'client_id' => $client->id,
+            'data_abertura' => now()->format('Y-m-d'),
+            'data_entrega_prevista' => now()->addWeek()->format('Y-m-d'),
+            'forma_pagamento' => 'pix',
+            'pecas' => [
+                [
+                    'tipo_peca' => 'vestido',
+                    'fotos' => [UploadedFile::fake()->image('vestido.jpg')],
+                    'servicos' => [
+                        ['tipo_servico_id' => $tipoServico->id, 'valor' => 100.00],
+                    ],
+                ],
+            ],
+        ]);
+
+        $peca = Peca::where('tipo_peca', 'vestido')->firstOrFail();
+        $foto = $peca->fotos()->firstOrFail();
+        Storage::disk('public')->assertExists($foto->path);
+
+        $trabalho = $peca->trabalho;
+        $this->actingAs($user)->delete("/trabalhos/{$trabalho->id}");
+
+        Storage::disk('public')->assertMissing($foto->path);
+        $this->assertDatabaseMissing('fotos_peca', ['id' => $foto->id]);
+    }
+
+    public function test_inactive_client_does_not_appear_in_novo_trabalho_form(): void
+    {
+        $ativo = Client::factory()->create(['name' => 'Cliente Ativo', 'ativo' => true]);
+        $inativo = Client::factory()->create(['name' => 'Cliente Inativo', 'ativo' => false]);
+
+        $response = $this->actingAs($this->funcionario())->get(route('trabalhos.cadastrar_trabalho'));
+
+        $response->assertSee('Cliente Ativo');
+        $response->assertDontSee('Cliente Inativo');
+    }
+
+    public function test_can_create_trabalho_with_a_tipo_peca_cadastrado_dinamicamente(): void
+    {
+        // Regressão: tipo_peca não é mais uma lista fixa no código — a
+        // validação (StoreTrabalhoRequest) precisa aceitar qualquer slug
+        // cadastrado em tipos_peca, não só os 11 seedados originalmente.
+        $user = $this->funcionario();
+        $client = Client::factory()->create();
+        $tipoServico = TipoServico::factory()->create();
+        $tipoPeca = TipoPeca::factory()->create(['nome' => 'Colete', 'slug' => 'colete']);
+
+        $response = $this->actingAs($user)->post('/trabalhos', [
+            'client_id' => $client->id,
+            'data_abertura' => now()->format('Y-m-d'),
+            'data_entrega_prevista' => now()->addWeek()->format('Y-m-d'),
+            'sinal_adiantamento' => 0,
+            'forma_pagamento' => 'pix',
+            'pecas' => [
+                [
+                    'tipo_peca' => $tipoPeca->slug,
+                    'servicos' => [
+                        ['tipo_servico_id' => $tipoServico->id, 'valor' => 80.00],
+                    ],
+                ],
+            ],
+        ]);
+
+        $response->assertRedirect(route('trabalhos.index'));
+        $this->assertDatabaseHas('pecas', ['tipo_peca' => 'colete']);
     }
 
     public function test_valor_total_is_always_recalculated_from_servicos(): void
@@ -238,7 +355,7 @@ class TrabalhoTest extends TestCase
         $trabalho = Trabalho::factory()->create();
         $peca = Peca::factory()->create(['trabalho_id' => $trabalho->id]);
 
-        $response = $this->actingAs($user)->delete("/trabalhos/excluir_trabalho/{$trabalho->id}");
+        $response = $this->actingAs($user)->delete("/trabalhos/{$trabalho->id}");
 
         $response->assertRedirect(route('trabalhos.index'));
         $this->assertSoftDeleted('trabalhos', ['id' => $trabalho->id]);
@@ -323,6 +440,20 @@ class TrabalhoTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('Você não tem permissão');
         $response->assertSee($trabalho->numero_trabalho);
+    }
+
+    public function test_kanban_card_actions_start_removed_from_tab_order(): void
+    {
+        // Regressão: os controles de ação do card (ver/editar/cancelar)
+        // ficam escondidos só via max-w-0/opacity-0, não display:none —
+        // sem tabindex="-1" continuavam focáveis por teclado mesmo invisíveis.
+        $user = $this->funcionario();
+        Trabalho::factory()->create(['status' => 'recebido']);
+
+        $response = $this->actingAs($user)->get('/trabalhos');
+
+        $response->assertOk();
+        $response->assertSee('tabindex="-1"', false);
     }
 
     public function test_gerar_numero_trabalho_does_not_collide_with_soft_deleted_trabalho(): void

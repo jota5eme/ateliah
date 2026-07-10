@@ -19,7 +19,7 @@ class AgendaController extends Controller
         $inicioSemana = Carbon::now()->startOfWeek(Carbon::MONDAY)->addWeeks($offset);
         $fimSemana = $inicioSemana->copy()->endOfWeek(Carbon::SUNDAY);
 
-        $trabalhos = Trabalho::with('client', 'pecas')
+        $trabalhos = Trabalho::with('client', 'pecas.tipoPeca')
             ->where('status', '!=', 'cancelada')
             ->where(function ($query) use ($inicioSemana, $fimSemana) {
                 $query->whereBetween('data_entrega_prevista', [$inicioSemana->toDateString(), $fimSemana->toDateString()])

@@ -35,6 +35,11 @@
             margin-top: 2px;
             margin-bottom: 20px;
         }
+        .atelie-contato {
+            color: #666;
+            font-size: 11px;
+            margin-top: 2px;
+        }
         .cabecalho {
             border-bottom: 2px solid #843D66;
             padding-bottom: 10px;
@@ -85,7 +90,10 @@
 </head>
 <body>
     <div class="cabecalho">
-        <h1>Ateliah</h1>
+        <img src="{{ public_path('img/logo-ateliah-nobg.png') }}" alt="{{ $atelie->nome }}" width="150" height="59">
+        @if ($atelie->endereco || $atelie->telefone)
+            <p class="atelie-contato">{{ implode(' — ', array_filter([$atelie->endereco, $atelie->telefone])) }}</p>
+        @endif
         <p class="subtitulo">Trabalho #{{ $trabalho->numero_trabalho }} — Status: {{ $statusLabels[$trabalho->status] ?? $trabalho->status }}</p>
     </div>
 

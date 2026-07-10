@@ -94,6 +94,23 @@ class ClientTest extends TestCase
         $response->assertSessionHasErrors('cpf');
     }
 
+    public function test_validation_errors_are_rendered_on_cadastrar_clientes_form(): void
+    {
+        // Regressão: o formulário de cadastro não tinha nenhum @error — o
+        // usuário era redirecionado de volta sem nenhuma explicação de por
+        // que o cadastro falhou. followingRedirects() reproduz o fluxo real
+        // do navegador: segue o redirect e renderiza a tela com os erros
+        // já compartilhados na sessão.
+        $response = $this->actingAs($this->admin())
+            ->from(route('clientes.cadastrar_clientes'))
+            ->followingRedirects()
+            ->post('/clientes', ['name' => 'Cliente Sem Nada']);
+
+        $response->assertOk();
+        $response->assertSee('O campo telefone é obrigatório.');
+        $response->assertSee('O campo endereço é obrigatório.');
+    }
+
     public function test_authorized_user_can_update_a_client(): void
     {
         $client = Client::factory()->create(['name' => 'Nome Antigo']);
@@ -142,6 +159,21 @@ class ClientTest extends TestCase
 
         $response->assertOk();
         $response->assertSee($trabalho->numero_trabalho);
+    }
+
+    public function test_client_details_tabs_have_proper_aria_attributes(): void
+    {
+        // Regressão: o container tinha role="tablist", mas os botões e
+        // painéis não tinham role="tab"/aria-selected/role="tabpanel" —
+        // leitor de tela não anunciava qual aba estava selecionada.
+        $client = Client::factory()->create();
+
+        $response = $this->actingAs($this->admin())->get(route('clientes.show', $client->id));
+
+        $response->assertOk();
+        $response->assertSee('role="tab"', false);
+        $response->assertSee('aria-selected="true"', false);
+        $response->assertSee('role="tabpanel"', false);
     }
 
     public function test_client_details_page_shows_empty_state_without_trabalhos(): void

@@ -12,15 +12,6 @@ class Peca extends Model
 
     protected $table = 'pecas';
 
-    /**
-     * Tipos de peça com ilustração dedicada em public/img/pecas/{tipo}.png.
-     * "outro" fica de fora de propósito: é texto livre, sem ilustração fixa.
-     */
-    public const TIPOS_COM_ILUSTRACAO = [
-        'vestido', 'calca', 'blusa', 'jaqueta',
-        'terno', 'saia', 'camisa', 'casaco', 'bermuda', 'moletom',
-    ];
-
     protected $fillable = [
         'trabalho_id',
         'tipo_peca',
@@ -43,22 +34,23 @@ class Peca extends Model
         return $this->hasMany(FotoPeca::class);
     }
 
+    /**
+     * Por slug, não id: tipo_peca é uma string livre (precisa continuar
+     * comparável por igualdade simples pro caso especial de "outro"), não
+     * uma FK. Permite eager-load (with('pecas.tipoPeca')) pra evitar N+1.
+     */
+    public function tipoPeca()
+    {
+        return $this->belongsTo(TipoPeca::class, 'tipo_peca', 'slug');
+    }
+
     public function getTipoPecaLabelAttribute(): string
     {
-        return match ($this->tipo_peca) {
-            'vestido' => 'Vestido',
-            'calca' => 'Calça',
-            'blusa' => 'Blusa',
-            'jaqueta' => 'Jaqueta',
-            'terno' => 'Terno',
-            'saia' => 'Saia',
-            'camisa' => 'Camisa',
-            'casaco' => 'Casaco',
-            'bermuda' => 'Bermuda',
-            'moletom' => 'Moletom',
-            'outro' => $this->descricao_outro_peca ?: 'Outro',
-            default => $this->tipo_peca,
-        };
+        if ($this->tipo_peca === 'outro') {
+            return $this->descricao_outro_peca ?: 'Outro';
+        }
+
+        return $this->tipoPeca?->nome ?? $this->tipo_peca;
     }
 
     public function getSubtotalAttribute(): float
@@ -69,18 +61,20 @@ class Peca extends Model
     /**
      * Ilustração do tipo de peça (prototipo/ilustração pecas*.png), usada
      * como placeholder na tela de detalhe enquanto a peça não tem foto real.
+     * Qualquer tipo sem arquivo correspondente (ex: tipo novo cadastrado
+     * pelo usuário) simplesmente não tem ilustração — cai no ícone padrão.
      */
     public function getIlustracaoAttribute(): ?string
     {
-        if (! in_array($this->tipo_peca, self::TIPOS_COM_ILUSTRACAO)) {
-            return null;
-        }
-
         $caminho = 'img/pecas/'.$this->tipo_peca.'.png';
         $absoluto = public_path($caminho);
 
+        if (! file_exists($absoluto)) {
+            return null;
+        }
+
         // Cache-busting por mtime: evita que o navegador continue mostrando
         // uma versão antiga da ilustração depois de eu substituir o arquivo.
-        return asset($caminho).'?v='.(file_exists($absoluto) ? filemtime($absoluto) : '1');
+        return asset($caminho).'?v='.filemtime($absoluto);
     }
 }

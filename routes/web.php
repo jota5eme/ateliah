@@ -2,12 +2,16 @@
 
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BuscaController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ConfiguracaoAtelieController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MedidaClienteController;
 use App\Http\Controllers\PagamentoController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\RecebimentoController;
+use App\Http\Controllers\TipoPecaController;
 use App\Http\Controllers\TipoServicoController;
 use App\Http\Controllers\TrabalhoController;
 use Illuminate\Support\Facades\Route;
@@ -24,9 +28,9 @@ Route::middleware('guest')->group(function () {
         Route::post('/login', 'login')->middleware('throttle:5,1');
 
         Route::get('/esqueci-senha', 'showForgotPasswordForm')->name('password.request');
-        Route::post('/esqueci-senha', 'sendResetLink')->name('password.email');
+        Route::post('/esqueci-senha', 'sendResetLink')->middleware('throttle:5,1')->name('password.email');
         Route::get('/redefinir-senha/{token}', 'showResetForm')->name('password.reset');
-        Route::post('/redefinir-senha', 'resetPassword')->name('password.update');
+        Route::post('/redefinir-senha', 'resetPassword')->middleware('throttle:5,1')->name('password.update');
     });
 });
 
@@ -35,12 +39,25 @@ Route::middleware('auth')->group(function () {
     // Logout (apenas para autenticados)
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Busca global do header (Clientes + Trabalhos)
+    Route::get('/buscar', [BuscaController::class, 'index'])->name('busca.index');
+
+    // Meu perfil (nome, e-mail, senha) — qualquer usuário logado, sem gate extra:
+    // é sempre "o próprio usuário", nunca um id de rota.
+    Route::put('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
+
     // Rotas do dashboard com prefixo
+
+    // Configurações fica fora do gate: a seção "Meu perfil" é de qualquer
+    // usuário logado. Só a seção "Tipos de Serviço" (dentro da view, via
+    // @can) e as rotas de CRUD abaixo continuam restritas a admin/gerente.
+    Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function () {
+        Route::get('/configuracoes', [DashboardController::class, 'exibirConfiguracoes'])->name('configuracoes');
+    });
 
     Route::middleware(['auth', 'can:gerenciar-dashboard'])->prefix('dashboard')->name('dashboard.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('index');
         Route::get('/clientes', [DashboardController::class, 'exibirClientes'])->name('clientes');
-        Route::get('/configuracoes', [DashboardController::class, 'exibirConfiguracoes'])->name('configuracoes');
 
         Route::prefix('configuracoes/tipos-servico')->name('configuracoes.tipos_servico.')->group(function () {
             Route::post('/', [TipoServicoController::class, 'store'])->name('store');
@@ -48,22 +65,31 @@ Route::middleware('auth')->group(function () {
             Route::put('/{tipoServico}/ativar', [TipoServicoController::class, 'ativar'])->name('ativar');
             Route::put('/{tipoServico}/inativar', [TipoServicoController::class, 'inativar'])->name('inativar');
         });
+
+        Route::prefix('configuracoes/tipos-peca')->name('configuracoes.tipos_peca.')->group(function () {
+            Route::post('/', [TipoPecaController::class, 'store'])->name('store');
+            Route::put('/{tipoPeca}', [TipoPecaController::class, 'update'])->name('update');
+            Route::put('/{tipoPeca}/ativar', [TipoPecaController::class, 'ativar'])->name('ativar');
+            Route::put('/{tipoPeca}/inativar', [TipoPecaController::class, 'inativar'])->name('inativar');
+        });
+
+        Route::put('/configuracoes/atelie', [ConfiguracaoAtelieController::class, 'update'])->name('configuracoes.atelie.update');
     });
 
     // Rotas de funcionários com proteção adicional
-    Route::middleware('auth', 'can:viewAny,App\Models\User')->prefix('funcionarios')->group(function () {
+    Route::middleware(['auth', 'can:viewAny,App\Models\User'])->prefix('funcionarios')->group(function () {
         Route::get('/', [FuncionarioController::class, 'exibirFuncionarios'])->name('funcionarios.index');
-        Route::get('/cadastrar', [FuncionarioController::class, 'FuncionariosExibirCadastrar'])->name('funcionarios.cadastrar_funcionarios');
+        Route::get('/cadastrar', [FuncionarioController::class, 'exibirCadastrarFuncionarios'])->name('funcionarios.cadastrar_funcionarios');
         Route::get('/{funcionario}/editar_funcionarios', [FuncionarioController::class, 'edit'])->name('funcionarios.editar_funcionarios');
         Route::put('/{funcionario}', [FuncionarioController::class, 'update'])->name('funcionarios.update');
         Route::post('/', [FuncionarioController::class, 'store'])->name('funcionarios.store');
         Route::get('/{funcionario}', [FuncionarioController::class, 'show'])->name('funcionarios.show');
-        Route::delete('/excluir_funcionario/{funcionario}', [FuncionarioController::class, 'destroy'])->name('funcionarios.destroy');
+        Route::delete('/{funcionario}', [FuncionarioController::class, 'destroy'])->name('funcionarios.destroy');
     });
 
-    Route::middleware('auth', 'can:viewAny,App\Models\Client')->prefix('clientes')->group(function () {
+    Route::middleware(['auth', 'can:viewAny,App\Models\Client'])->prefix('clientes')->group(function () {
 
-        Route::get('/cadastrar_clientes', [ClientController::class, 'ExibirCadastrarClientes'])->name('clientes.cadastrar_clientes');
+        Route::get('/cadastrar_clientes', [ClientController::class, 'exibirCadastrarClientes'])->name('clientes.cadastrar_clientes');
         Route::post('/', [ClientController::class, 'store'])->name('clientes.store');
         Route::get('/{cliente}', [ClientController::class, 'show'])->name('clientes.show');
         Route::get('/{cliente}/editar_clientes', [ClientController::class, 'edit'])->name('clientes.editar_clientes');
@@ -78,13 +104,13 @@ Route::middleware('auth')->group(function () {
     });
 
     // Rotas de páginas de Trabalhos
-    Route::middleware('auth', 'can:viewAny,App\Models\Trabalho')->prefix('trabalhos')->group(function () {
+    Route::middleware(['auth', 'can:viewAny,App\Models\Trabalho'])->prefix('trabalhos')->group(function () {
         Route::get('/', [TrabalhoController::class, 'index'])->name('trabalhos.index');
         Route::get('/cadastrar_trabalho', [TrabalhoController::class, 'cadastrarTrabalho'])->name('trabalhos.cadastrar_trabalho');
         Route::post('/', [TrabalhoController::class, 'store'])->name('trabalhos.store');
-        Route::get('/editar_trabalho/{trabalho}/', [TrabalhoController::class, 'editar'])->name('trabalhos.editar_trabalho');
+        Route::get('/editar_trabalho/{trabalho}', [TrabalhoController::class, 'editar'])->name('trabalhos.editar_trabalho');
         Route::put('/{trabalho}', [TrabalhoController::class, 'update'])->name('trabalhos.update');
-        Route::delete('/excluir_trabalho/{trabalho}', [TrabalhoController::class, 'destroy'])->name('trabalhos.destroy');
+        Route::delete('/{trabalho}', [TrabalhoController::class, 'destroy'])->name('trabalhos.destroy');
         Route::get('/{trabalho}', [TrabalhoController::class, 'show'])->name('trabalhos.show');
         Route::patch('/{trabalho}', [TrabalhoController::class, 'updateTrabalhoStatus'])
             ->name('trabalhos.updateTrabalhoStatus');
@@ -98,6 +124,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/{trabalho}/pdf', [TrabalhoController::class, 'gerarPdf'])->name('trabalhos.pdf');
     });
 
-    Route::middleware('auth', 'can:viewAny,App\Models\Trabalho')->get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
-    Route::middleware('auth', 'can:viewAny,App\Models\Trabalho')->get('/receber', [RecebimentoController::class, 'index'])->name('recebimentos.index');
+    Route::middleware(['auth', 'can:viewAny,App\Models\Trabalho'])->get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
+    Route::middleware(['auth', 'can:viewAny,App\Models\Trabalho'])->get('/receber', [RecebimentoController::class, 'index'])->name('recebimentos.index');
 });

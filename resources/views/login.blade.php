@@ -7,18 +7,14 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Ateliah - Login</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/pages/login.js'])
 </head>
 
-<body class="bg-surface">
+<body class="bg-surface bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('img/login/background.png') }}')">
     <div class="min-h-screen flex items-center justify-center p-8 relative overflow-hidden">
 
-        <!-- Elementos decorativos soltos na página, não um painel separado -->
-        <i class="fas fa-ruler-combined absolute top-16 right-24 text-ateliah-200 text-5xl rotate-12"></i>
-        <i class="fas fa-scissors absolute bottom-24 right-32 text-ateliah-200 text-4xl -rotate-12"></i>
-
         <div class="w-full max-w-sm relative z-10">
-            <img src="{{ asset('img/logo-ateliah.png') }}?v={{ file_exists(public_path('img/logo-ateliah.png')) ? filemtime(public_path('img/logo-ateliah.png')) : '1' }}" alt="Ateliah — Organize seu ateliê do pedido à entrega" class="w-64 mb-8">
+            <img src="{{ asset('img/logo-ateliah.png') }}?v={{ file_exists(public_path('img/logo-ateliah.png')) ? filemtime(public_path('img/logo-ateliah.png')) : '1' }}" alt="Ateliah — Organize seu ateliê do pedido à entrega" class="w-64 mb-8 mx-auto block">
 
             @if ($errors->any())
                 <div class="mb-4 p-4 bg-error/10 border border-error text-error rounded-xl" role="alert">
@@ -66,24 +62,13 @@
                 </div>
             </form>
 
-            <p class="mt-8 text-sm text-ateliah-700 flex items-center gap-2">
+            <p class="mt-8 text-sm text-ateliah-700 flex items-center justify-center gap-2">
                 <i class="fas fa-leaf text-ateliah-300"></i>
                 Cada peça tem uma história.
             </p>
         </div>
     </div>
 
-    <script>
-        const togglePassword = document.getElementById('toggle-password');
-        const passwordInput = document.getElementById('password');
-        const toggleIcon = document.getElementById('toggle-password-icon');
-        togglePassword.addEventListener('click', function () {
-            const isPassword = passwordInput.type === 'password';
-            passwordInput.type = isPassword ? 'text' : 'password';
-            toggleIcon.classList.toggle('fa-eye');
-            toggleIcon.classList.toggle('fa-eye-slash');
-        });
-    </script>
 </body>
 
 </html>

@@ -1,6 +1,62 @@
 import Sortable from 'sortablejs';
 
 document.addEventListener('DOMContentLoaded', function () {
+    // Busca do Kanban envia sozinha (sem precisar de Enter) depois que o
+    // usuário para de digitar, igual ao filtro por responsável ao lado.
+    const buscaInput = document.getElementById('kanban-busca-input');
+    if (buscaInput) {
+        let debounceBusca = null;
+        buscaInput.addEventListener('input', function () {
+            clearTimeout(debounceBusca);
+            debounceBusca = setTimeout(function () {
+                buscaInput.form.submit();
+            }, 500);
+        });
+    }
+
+    // Ações de cada card ficam escondidas até o usuário clicar no "⋮" — aí
+    // deslizam pro lado (max-width animado) em vez de abrir um menu suspenso,
+    // pra manter o card limpo sem virar um popup por cima do conteúdo.
+    // tabindex acompanha a visibilidade: escondido via max-w-0/opacity-0
+    // continua no fluxo do DOM (não é display:none), então sem isso um
+    // usuário navegando só por teclado tabularia por controles invisíveis.
+    function ajustarTabindex(acoes, visivel) {
+        acoes.querySelectorAll('a, button').forEach(function (el) {
+            el.setAttribute('tabindex', visivel ? '0' : '-1');
+        });
+    }
+
+    function fecharTodasAcoes(exceto) {
+        document.querySelectorAll('.kanban-card-actions').forEach(function (acoes) {
+            if (acoes !== exceto) {
+                acoes.classList.remove('max-w-[200px]', 'opacity-100');
+                acoes.classList.add('max-w-0', 'opacity-0');
+                ajustarTabindex(acoes, false);
+            }
+        });
+    }
+
+    document.querySelectorAll('.kanban-card-menu-btn').forEach(function (botao) {
+        const acoes = botao.previousElementSibling;
+        if (!acoes) {
+            return;
+        }
+        botao.addEventListener('click', function (evento) {
+            evento.stopPropagation();
+            const estavaAberto = acoes.classList.contains('max-w-[200px]');
+            fecharTodasAcoes();
+            if (!estavaAberto) {
+                acoes.classList.remove('max-w-0', 'opacity-0');
+                acoes.classList.add('max-w-[200px]', 'opacity-100');
+                ajustarTabindex(acoes, true);
+            }
+        });
+    });
+
+    document.addEventListener('click', function () {
+        fecharTodasAcoes();
+    });
+
     const urlTemplateEl = document.getElementById('kanban-status-url-template');
     if (!urlTemplateEl) {
         return;
@@ -52,18 +108,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 const id = evt.item.dataset.id;
 
                 // Atualização otimista: o SortableJS já moveu o card na hora,
-                // então a cor e os contadores acompanham na hora também, sem
-                // esperar o servidor — só assim não fica com aquele intervalo
-                // entre "o card já está lá" e "a cor ainda não bateu".
+                // então o contador acompanha na hora também, sem esperar o
+                // servidor confirmar.
                 atualizarContador(evt.from, -1);
                 atualizarContador(evt.to, 1);
-                evt.item.style.borderLeftColor = evt.to.dataset.corBorda;
 
                 enviarStatus(id, novoStatus).catch(function () {
                     // Desfaz tudo se o servidor recusar (ex: trabalho já entregue/cancelado)
                     const referencia = evt.from.children[evt.oldIndex] || null;
                     evt.from.insertBefore(evt.item, referencia);
-                    evt.item.style.borderLeftColor = evt.from.dataset.corBorda;
                     atualizarContador(evt.from, 1);
                     atualizarContador(evt.to, -1);
                     alert('Não foi possível mover este trabalho. Atualize a página e tente novamente.');
@@ -96,7 +149,6 @@ document.addEventListener('DOMContentLoaded', function () {
                                 el.remove();
                             });
                             card.classList.add('opacity-80', 'kanban-card-locked');
-                            card.style.borderLeftColor = destinoContainer.dataset.corBorda;
                             destinoContainer.appendChild(card);
                             atualizarContador(destinoContainer, 1);
                             return;

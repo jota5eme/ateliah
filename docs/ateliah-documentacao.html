@@ -1,3 +1,4 @@
+<meta charset="UTF-8">
 <title>Ateliah — Documentação Técnica</title>
 <style>
   @font-face {
@@ -169,6 +170,50 @@
   .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
   .legend .li { display: flex; align-items: center; gap: 6px; }
 
+  /* ---------- DER: entidades posicionadas + conectores SVG ---------- */
+  .der-canvas { position: relative; width: 1180px; height: 1040px; min-width: 1180px; }
+  .ent { position: absolute; width: 210px; background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .ent .ehead { background: var(--accent); color: #fff; font-weight: 700; font-size: 12.5px; padding: 8px 12px; }
+  .ent.catalogo .ehead { background: var(--warn); }
+  .ent.singleton .ehead { background: var(--muted); }
+  .ent ul { list-style: none; margin: 0; padding: 5px 0; }
+  .ent li { font-size: 11.5px; padding: 3px 12px; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+  .ent li .ftag { font-size: 9px; font-weight: 700; letter-spacing: .03em; padding: 1px 6px; border-radius: 4px; }
+  .ftag.pk { background: var(--warn-soft); color: var(--warn); }
+  .ftag.fk { background: var(--accent-soft); color: var(--accent); }
+  .der-canvas svg { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+  /* ---------- Diagrama de classes: cartões conectados ---------- */
+  .cls-canvas { position: relative; width: 1180px; height: 1040px; min-width: 1180px; }
+  .cls-canvas svg { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .cls { position: absolute; width: 250px; background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .cls .chead { background: var(--accent); color: #fff; font-weight: 700; font-size: 12.5px; padding: 8px 12px; display: flex; justify-content: space-between; }
+  .cls.catalogo .chead { background: var(--warn); }
+  .cls.singleton .chead { background: var(--muted); }
+  .cls .cbody { padding: 8px 12px; border-top: 1px solid var(--line); }
+  .cls .cbody + .cbody { border-top: 1px dashed var(--line); }
+  .cls .clabel { font-size: 8.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 3px; }
+  .cls .cline { font-size: 10.5px; color: var(--ink); font-family: var(--mono); line-height: 1.5; }
+
+  /* ---------- Diagrama de casos de uso (UML: atores + generalização + casos agrupados) ---------- */
+  .uc-canvas { position: relative; width: 1000px; height: 600px; min-width: 1000px; }
+  .uc-canvas svg { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .uc-actor-label { position: absolute; width: 150px; margin-left: -75px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink); }
+  .uc-actor-label .sub { display: block; font-size: 10px; font-weight: 500; color: var(--muted); }
+  .uc-box { position: absolute; width: 620px; background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 18px; }
+  .uc-box h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--accent); }
+  .uc-box ul { margin: 0; padding-left: 18px; font-size: 12px; color: var(--ink); line-height: 1.7; }
+  .uc-boundary-label { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- Diagrama de sequência: lifelines ---------- */
+  .seq-canvas { position: relative; width: 1180px; height: 660px; min-width: 1180px; }
+  .seq-canvas svg { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .seq-lane-head { position: absolute; top: 0; width: 170px; margin-left: -85px; text-align: center; font-size: 11px; font-weight: 700; color: #fff; padding: 8px 6px; border-radius: 8px; }
+  .seq-lane-line { position: absolute; top: 44px; bottom: 8px; width: 0; border-left: 1.5px dashed var(--line); }
+  .seq-label { position: absolute; font-size: 10.5px; color: var(--ink); text-align: center; background: var(--panel); padding: 0 5px; line-height: 1.3; }
+  .seq-note { position: absolute; font-size: 9.5px; font-style: italic; color: var(--muted); text-align: center; }
+  .seq-self-label { position: absolute; font-size: 10px; color: var(--accent); text-align: center; font-family: var(--mono); }
+
   @media (max-width: 860px) {
     .app { grid-template-columns: 1fr; }
     .toc { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
@@ -336,6 +381,8 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
       <p class="toc-section">Projeto</p>
       <ul>
         <li><a href="#visao-geral" data-target="visao-geral">Visão geral</a></li>
+        <li><a href="#filosofia" data-target="filosofia">Filosofia</a></li>
+        <li><a href="#requisitos" data-target="requisitos">Requisitos (RF/RNF)</a></li>
         <li><a href="#stack" data-target="stack">Stack tecnológica</a></li>
         <li><a href="#arquitetura" data-target="arquitetura">Arquitetura</a></li>
       </ul>
@@ -343,13 +390,14 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
       <ul>
         <li><a href="#dominio" data-target="dominio">Modelo de domínio</a></li>
         <li><a href="#der" data-target="der">Diagrama de entidades</a></li>
+        <li><a href="#classes" data-target="classes">Diagrama de classes</a></li>
       </ul>
       <p class="toc-section">Comportamento</p>
       <ul>
         <li><a href="#casos-de-uso" data-target="casos-de-uso">Casos de uso</a></li>
-        <li><a href="#fluxo-status" data-target="fluxo-status">Ciclo de vida da OS</a></li>
+        <li><a href="#fluxo-status" data-target="fluxo-status">Ciclo de vida do Trabalho</a></li>
         <li><a href="#fluxo-auth" data-target="fluxo-auth">Autenticação</a></li>
-        <li><a href="#fluxo-criacao" data-target="fluxo-criacao">Criar uma OS</a></li>
+        <li><a href="#fluxo-criacao" data-target="fluxo-criacao">Diagrama de sequência</a></li>
       </ul>
       <p class="toc-section">Engenharia</p>
       <ul>
@@ -359,21 +407,21 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
         <li><a href="#qualidade" data-target="qualidade">Testes e qualidade</a></li>
       </ul>
     </nav>
-    <p class="toc-footnote">Documentação gerada a partir do código real do sistema em 2026‑07‑08.</p>
+    <p class="toc-footnote">Documentação gerada a partir do código real do sistema em 2026‑07‑09.</p>
   </aside>
 
   <main>
     <header class="intro">
       <p class="eyebrow">Sistema de gerenciamento &middot; TCC</p>
       <h1>Documentação técnica do Ateliah</h1>
-      <p class="lede">Stack, arquitetura, modelo de domínio, diagramas de caso de uso, fluxogramas e as decisões técnicas tomadas ao longo do desenvolvimento de um sistema de gestão para ateliê de costura — clientes, funcionários, ordens de serviço e pagamentos.</p>
+      <p class="lede">Stack, arquitetura, modelo de domínio, requisitos, diagramas de classes/casos de uso/sequência, fluxogramas e as decisões técnicas tomadas ao longo do desenvolvimento de um sistema de gestão para ateliê de costura — clientes, funcionários, a jornada da peça e pagamentos.</p>
     </header>
 
     <!-- ============ VISÃO GERAL ============ -->
     <section class="section" id="visao-geral">
       <p class="kicker">01 &middot; Projeto</p>
       <h2>Visão geral</h2>
-      <p class="section-lede">O Ateliah é um sistema web de gestão para um ateliê de costura: cadastro de clientes e funcionários, abertura e acompanhamento de ordens de serviço num quadro Kanban, controle de pagamentos parciais e emissão de recibo em PDF. Construído como Trabalho de Conclusão de Curso, com o objetivo de digitalizar um fluxo que hoje é feito em papel ou planilha.</p>
+      <p class="section-lede">O Ateliah é um sistema web de gestão para um ateliê de costura: cadastro de clientes e funcionários, abertura e acompanhamento de Trabalhos num quadro Kanban — cada Trabalho com uma ou mais Peças e os Serviços de cada peça —, controle de pagamentos parciais e emissão de comprovante em PDF. Construído como Trabalho de Conclusão de Curso, com o objetivo de digitalizar um fluxo que hoje é feito em papel ou planilha.</p>
 
       <div class="cards">
         <div class="card">
@@ -386,8 +434,73 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
         </div>
         <div class="card">
           <h4>Núcleo do sistema</h4>
-          <p>A Ordem de Serviço é a entidade central: liga cliente, funcionário responsável, itens de serviço e pagamentos, e percorre um fluxo de status visível no quadro Kanban.</p>
+          <p>O Trabalho é a entidade central: liga cliente, funcionário responsável, uma ou mais Peças (cada uma com seus Serviços e fotos) e os Pagamentos, e percorre um fluxo de status visível no quadro Kanban.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ FILOSOFIA ============ -->
+    <section class="section" id="filosofia">
+      <p class="kicker">01 &middot; Projeto</p>
+      <h2>Filosofia</h2>
+      <p class="section-lede">O que guia as decisões de produto — não a proposta inicial, mas o que o sistema de fato passou a exigir conforme cresceu.</p>
+      <p>Cada peça tem uma jornada — da entrada no ateliê até a entrega ao cliente — e o Ateliah existe para essa jornada nunca se perder: quem está com a peça, em que etapa, o que falta cobrar, quem é o responsável. A superfície continua simples e visual (Kanban, cards, fotos reais da peça), mas por baixo o sistema impõe disciplina onde importa: catálogos controlados no lugar de texto livre, papéis de acesso que atribuem responsabilidade e um fluxo de status majoritariamente linear — com uma única porta de correção explícita, em vez de edição livre do histórico.</p>
+
+      <div class="cards">
+        <div class="card"><h4>Jornada real, não só um cadastro</h4><p>Trabalho, Peça, Serviço, foto e pagamento ficam amarrados entre si — não são campos soltos numa ficha.</p></div>
+        <div class="card"><h4>Catálogo em vez de texto livre</h4><p>Tipo de peça e tipo de serviço vêm de listas controladas, garantindo consistência nos relatórios e no PDF gerado.</p></div>
+        <div class="card"><h4>Responsabilidade por papel</h4><p>Administrador, Gerente e Funcionário têm limites claros — excluir funcionário, reabrir Trabalho e gerenciar catálogos são ações restritas.</p></div>
+        <div class="card"><h4>Correção sem apagar histórico</h4><p>Cancelar e reabrir são ações explícitas e datadas, nunca uma edição silenciosa do que já aconteceu.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ REQUISITOS ============ -->
+    <section class="section" id="requisitos">
+      <p class="kicker">01 &middot; Projeto</p>
+      <h2>Requisitos</h2>
+      <p class="section-lede">Levantados a partir das rotas, controllers e policies existentes — cada requisito corresponde a uma funcionalidade já implementada, não a uma intenção futura.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:70px;">Código</th><th>Requisito</th><th style="width:150px;">Módulo</th></tr></thead>
+          <tbody>
+            <tr><td class="chip-mono">RF01</td><td>Autenticar usuário por usuário/senha, com limite de 5 tentativas por minuto.</td><td>Autenticação</td></tr>
+            <tr><td class="chip-mono">RF02</td><td>Solicitar link de recuperação de senha e redefinir a senha por token.</td><td>Autenticação</td></tr>
+            <tr><td class="chip-mono">RF03</td><td>Exibir indicadores do ateliê no Dashboard (trabalhos ativos, entregas próximas, recebido no mês).</td><td>Dashboard</td></tr>
+            <tr><td class="chip-mono">RF04</td><td>Listar e buscar clientes por nome, telefone, e-mail ou CPF.</td><td>Clientes</td></tr>
+            <tr><td class="chip-mono">RF05</td><td>Buscar Clientes e Trabalhos a partir de um campo único no cabeçalho.</td><td>Busca</td></tr>
+            <tr><td class="chip-mono">RF06</td><td>Cadastrar, editar, ativar e inativar clientes (sem exclusão física de histórico).</td><td>Clientes</td></tr>
+            <tr><td class="chip-mono">RF07</td><td>Registrar e remover medidas de um cliente.</td><td>Clientes</td></tr>
+            <tr><td class="chip-mono">RF08</td><td>Cadastrar um Trabalho com uma ou mais peças, cada uma com seus serviços, fotos, sinal de adiantamento e forma de pagamento.</td><td>Trabalhos</td></tr>
+            <tr><td class="chip-mono">RF09</td><td>Visualizar os Trabalhos em um Kanban por status e mudar o status arrastando o card.</td><td>Trabalhos</td></tr>
+            <tr><td class="chip-mono">RF10</td><td>Editar um Trabalho, exceto quando já está entregue ou cancelado.</td><td>Trabalhos</td></tr>
+            <tr><td class="chip-mono">RF11</td><td>Reabrir um Trabalho entregue ou cancelado, revertendo-o à etapa anterior.</td><td>Trabalhos</td></tr>
+            <tr><td class="chip-mono">RF12</td><td>Gerar um PDF do Trabalho com os dados do ateliê.</td><td>Trabalhos</td></tr>
+            <tr><td class="chip-mono">RF13</td><td>Exibir a Agenda com as datas de entrega dos Trabalhos, derivada automaticamente.</td><td>Agenda</td></tr>
+            <tr><td class="chip-mono">RF14</td><td>Registrar pagamentos (totais ou parciais) vinculados a um Trabalho e exibir gráficos de recebimento.</td><td>Recebimentos</td></tr>
+            <tr><td class="chip-mono">RF15</td><td>Cadastrar, editar e excluir funcionários, incluindo foto de perfil.</td><td>Administração</td></tr>
+            <tr><td class="chip-mono">RF16</td><td>Manter os catálogos de Tipo de Peça e Tipo de Serviço (criar, editar, ativar, inativar).</td><td>Administração</td></tr>
+            <tr><td class="chip-mono">RF17</td><td>Editar os dados do ateliê (nome, dias de histórico exibidos).</td><td>Administração</td></tr>
+            <tr><td class="chip-mono">RF18</td><td>Permitir que qualquer usuário logado edite o próprio nome, e-mail, senha e foto.</td><td>Meu Perfil</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Requisitos não-funcionais</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:70px;">Código</th><th>Requisito</th><th style="width:150px;">Categoria</th></tr></thead>
+          <tbody>
+            <tr><td class="chip-mono">RNF01</td><td>Toda rota sensível autoriza por papel via Policy ou Gate no servidor — nunca apenas ocultando o elemento na tela.</td><td>Segurança</td></tr>
+            <tr><td class="chip-mono">RNF02</td><td>Criação e edição de um Trabalho ocorrem dentro de uma transação de banco, com rollback em qualquer falha.</td><td>Integridade</td></tr>
+            <tr><td class="chip-mono">RNF03</td><td>Nenhuma mensagem de exceção é exposta ao usuário final; o erro real vai para o log com contexto.</td><td>Segurança</td></tr>
+            <tr><td class="chip-mono">RNF04</td><td>Listagens carregam relacionamentos de forma antecipada (eager loading), evitando N+1 na Agenda, Dashboard e PDF.</td><td>Desempenho</td></tr>
+            <tr><td class="chip-mono">RNF05</td><td>A interface segue um sistema de design único (tokens de cor, espaçamento e foco) consistente em todas as telas.</td><td>Usabilidade</td></tr>
+            <tr><td class="chip-mono">RNF06</td><td>Login e recuperação de senha são limitados a 5 tentativas por minuto por IP.</td><td>Segurança</td></tr>
+            <tr><td class="chip-mono">RNF07</td><td>Regras de negócio críticas têm cobertura de testes automatizados executados antes de cada mudança.</td><td>Manutenibilidade</td></tr>
+            <tr><td class="chip-mono">RNF08</td><td>Exclusão de um registro com foto (Funcionário, Peça) remove também o arquivo físico do storage.</td><td>Integridade</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -410,9 +523,9 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
             <tr><td><strong>Interatividade</strong></td><td class="chip-mono">JavaScript (ES modules)</td><td>Sem framework de frontend; módulos pequenos carregados por página.</td></tr>
             <tr><td><strong>Drag-and-drop</strong></td><td class="chip-mono">SortableJS</td><td>Arrastar cards entre colunas do Kanban, com suporte a touch.</td></tr>
             <tr><td><strong>Ícones</strong></td><td class="chip-mono">Font Awesome 6</td><td>Ícones de interface em toda a aplicação.</td></tr>
-            <tr><td><strong>PDF</strong></td><td class="chip-mono">barryvdh/laravel-dompdf</td><td>Geração do recibo/comprovante da Ordem de Serviço.</td></tr>
-            <tr><td><strong>Autorização</strong></td><td class="chip-mono">Laravel Policies</td><td>Regras de acesso por model (Client, User, Ordem).</td></tr>
-            <tr><td><strong>Testes</strong></td><td class="chip-mono">PHPUnit (Feature tests)</td><td>54 testes cobrindo os fluxos críticos de cada módulo.</td></tr>
+            <tr><td><strong>PDF</strong></td><td class="chip-mono">barryvdh/laravel-dompdf</td><td>Geração do comprovante do Trabalho, com os dados do ateliê.</td></tr>
+            <tr><td><strong>Autorização</strong></td><td class="chip-mono">Laravel Policies</td><td>Regras de acesso por model (Client, User, Trabalho).</td></tr>
+            <tr><td><strong>Testes</strong></td><td class="chip-mono">PHPUnit (Feature tests)</td><td>127 testes (311 assertions) cobrindo os fluxos críticos de cada módulo.</td></tr>
             <tr><td><strong>Estilo de código</strong></td><td class="chip-mono">Laravel Pint</td><td>Formatação automática consistente em todo o PHP.</td></tr>
           </tbody>
         </table>
@@ -482,39 +595,59 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
       <p class="diagram-caption">A Policy é avaliada no meio do caminho — parte no middleware da rota (<code>can:viewAny</code>), parte dentro do Controller quando a ação depende de uma instância específica.</p>
 
       <h3>Por que essa divisão</h3>
-      <p>Controllers ficam curtos e legíveis porque não acumulam validação nem regra de autorização. Um Form Request por ação (<code>StoreClientRequest</code>, <code>UpdateOrdemRequest</code> etc.) concentra as regras de cada operação e suas mensagens de erro; uma Policy por model (<code>ClientPolicy</code>, <code>UserPolicy</code>, <code>OrdemPolicy</code>) concentra "quem pode fazer o quê" num único lugar, reaproveitada tanto no middleware de rota quanto nas diretivas <code>@can</code> das views.</p>
+      <p>Controllers ficam curtos e legíveis porque não acumulam validação nem regra de autorização. Um Form Request por ação (<code>StoreClientRequest</code>, <code>UpdateTrabalhoRequest</code> etc.) concentra as regras de cada operação e suas mensagens de erro; uma Policy por model (<code>ClientPolicy</code>, <code>UserPolicy</code>, <code>TrabalhoPolicy</code>) concentra "quem pode fazer o quê" num único lugar, reaproveitada tanto no middleware de rota quanto nas diretivas <code>@can</code> das views. As regras de validação de peças/serviços que <code>StoreTrabalhoRequest</code> e <code>UpdateTrabalhoRequest</code> compartilham ficam numa trait comum (<code>Concerns\ValidaPecasDoTrabalho</code>), em vez de duplicadas nos dois Form Requests.</p>
     </section>
 
     <!-- ============ MODELO DE DOMÍNIO ============ -->
     <section class="section" id="dominio">
       <p class="kicker">02 &middot; Domínio</p>
       <h2>Modelo de domínio</h2>
-      <p class="section-lede">Seis entidades. A Ordem de Serviço é o centro: liga um Cliente, um Funcionário responsável, uma lista de Itens de Serviço e um histórico de Pagamentos.</p>
+      <p class="section-lede">Onze entidades. O Trabalho é o centro: liga um Cliente, um Funcionário responsável, uma ou mais Peças (cada uma com seus Serviços e fotos) e um histórico de Pagamentos.</p>
 
       <div class="cards">
         <div class="card">
           <h4><span class="label">Client</span></h4>
-          <p>Pessoa que encomenda um serviço. Endereço completo (logradouro, número, complemento, bairro, cidade, UF, CEP), CPF único, campo <code>ativo</code> para inativar sem apagar histórico.</p>
+          <p>Pessoa que encomenda um trabalho. Endereço completo (logradouro, número, complemento, bairro, cidade, UF, CEP), CPF único, campo <code>ativo</code> para inativar sem apagar histórico.</p>
         </div>
         <div class="card">
           <h4><span class="label">User</span> (funcionário)</h4>
           <p>Também representa quem acessa o sistema — não existe tabela separada de "usuários do sistema" e "funcionários do ateliê". <code>nivel_acesso</code> define permissões: administrador, gerente ou funcionario.</p>
         </div>
         <div class="card">
-          <h4><span class="label">Ordem</span> (ordem de serviço)</h4>
-          <p>Entidade central. Número gerado automaticamente (<code>OS&lt;ano&gt;&lt;mês&gt;&lt;sequencial&gt;</code>), percorre 7 status possíveis, guarda valor total, sinal e valor restante recalculados a partir dos itens.</p>
+          <h4><span class="label">MedidaCliente</span></h4>
+          <p>Uma medida corporal do cliente (nome + valor livre, ex: "Busto: 90cm"), reaproveitável entre Trabalhos do mesmo cliente.</p>
         </div>
         <div class="card">
-          <h4><span class="label">ItemServico</span></h4>
-          <p>Uma linha de serviço dentro de uma Ordem — descrição, tipo de serviço, quantidade, valor unitário e medidas livres (ex: "Busto: 90cm, Cintura: 70cm").</p>
+          <h4><span class="label">Trabalho</span></h4>
+          <p>Entidade central. Número gerado automaticamente (<code>TR&lt;ano&gt;&lt;mês&gt;&lt;sequencial&gt;</code>), percorre 5 status principais + cancelamento, guarda valor total, sinal e valor restante recalculados a partir dos serviços das peças.</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">Peça</span></h4>
+          <p>Uma peça de roupa dentro de um Trabalho — <code>tipo_peca</code> validado contra um catálogo por slug, várias fotos e um ou mais Serviços.</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">Serviço</span></h4>
+          <p>Uma linha de serviço dentro de uma Peça — vinculada a um Tipo de Serviço do catálogo (FK real) e um valor.</p>
         </div>
         <div class="card">
           <h4><span class="label">Pagamento</span></h4>
-          <p>Um lançamento de pagamento parcial vinculado a uma Ordem. Cada novo pagamento recalcula o <code>valor_restante</code> da Ordem; não pode ultrapassar o restante nem ser lançado numa Ordem cancelada.</p>
+          <p>Um lançamento de pagamento parcial vinculado a um Trabalho. Cada novo pagamento recalcula o <code>valor_restante</code> do Trabalho automaticamente via evento do model.</p>
         </div>
         <div class="card">
-          <h4><span class="label">TipoServico</span></h4>
-          <p>Catálogo de tipos de serviço (Ajuste, Confecção, Reparo...) usados ao montar os itens de uma Ordem. Pode ser inativado sem afetar Ordens antigas que já o usam.</p>
+          <h4><span class="label">FotoPeça</span></h4>
+          <p>Uma foto real de uma Peça — relação 1:N, uma peça pode ter várias fotos, cada uma como um registro próprio (arquivo + caminho).</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">TipoPeça</span></h4>
+          <p>Catálogo de tipos de peça (Vestido, Calça, Camisa...) usado ao montar as peças de um Trabalho. Pode ser inativado sem afetar Trabalhos antigos que já o usam.</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">TipoServiço</span></h4>
+          <p>Catálogo de tipos de serviço (Ajuste, Confecção, Reparo...) usado ao montar os serviços de uma Peça. Pode ser inativado sem afetar Peças antigas que já o usam.</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">Configuração</span></h4>
+          <p>Singleton com os dados do ateliê (nome, endereço, telefone, dias de histórico exibidos) — uma única linha, semeada por migração, sem relacionamentos.</p>
         </div>
       </div>
     </section>
@@ -523,210 +656,271 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
     <section class="section" id="der">
       <p class="kicker">02 &middot; Domínio</p>
       <h2>Diagrama de entidade-relacionamento</h2>
-      <p class="section-lede">Todas as tabelas usam <code>id</code> autoincremento como chave primária e <code>created_at</code>/<code>updated_at</code>; Client, User, Ordem e ItemServico também têm <code>deleted_at</code> (soft delete). Campos abaixo são os mais relevantes de cada tabela, não a lista completa.</p>
+      <p class="section-lede">Todas as tabelas usam <code>id</code> autoincremento como chave primária e <code>created_at</code>/<code>updated_at</code>; Client, User, Trabalho, Peça e Serviço também têm <code>deleted_at</code> (soft delete). <code>tipo_peca</code> é validado contra o catálogo por slug, não por chave estrangeira de banco — é a única relação sem FK física.</p>
 
       <div class="diagram">
-        <svg viewBox="0 0 1040 620" role="img" aria-label="Diagrama entidade-relacionamento com as tabelas clients, users, ordens, itemservicos, pagamentos e tipos_servico">
-          <g font-size="12">
-            <!-- Client -->
-            <rect class="n-box" x="20" y="20" width="200" height="120" rx="8"/>
-            <text class="n-title" x="36" y="42">Client</text>
-            <text class="n-field" x="36" y="60" font-size="10.5">clientes</text>
-            <text class="n-ink" x="36" y="80" font-size="11">id · PK</text>
-            <text class="n-field" x="36" y="97" font-size="11">name, cpf, email</text>
-            <text class="n-field" x="36" y="113" font-size="11">endereco, cidade, estado</text>
-            <text class="n-field" x="36" y="129" font-size="11">ativo</text>
+        <div class="der-canvas">
+          <svg viewBox="0 0 1180 1040" width="1180" height="1040">
+            <defs>
+              <marker id="der-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="var(--muted)"></path>
+              </marker>
+            </defs>
+            <path d="M240,120 C 360,120 360,270 480,290" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="330" y="150" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M950,110 C 830,110 830,270 730,290" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="840" y="150" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M130,164 L130,230" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="138" y="200" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M560,414 C 500,440 440,440 400,460" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="470" y="450" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M660,414 C 730,440 800,440 830,460" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="720" y="450" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M300,564 C 260,610 200,640 150,680" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="205" y="630" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M380,564 L 380,680" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="388" y="630" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M480,540 C 560,600 600,640 610,680" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#der-arrow)"></path>
+            <text x="470" y="620" font-size="10" fill="var(--muted)">valida slug</text>
+            <path d="M500,742 L 780,742" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#der-arrow)"></path>
+            <text x="560" y="734" font-size="11" fill="var(--muted)">N:1 (FK)</text>
+          </svg>
 
-            <!-- User -->
-            <rect class="n-box" x="800" y="20" width="210" height="150" rx="8"/>
-            <text class="n-title" x="816" y="42">User</text>
-            <text class="n-field" x="816" y="60" font-size="10.5">users (funcionário)</text>
-            <text class="n-ink" x="816" y="80" font-size="11">id · PK</text>
-            <text class="n-field" x="816" y="97" font-size="11">name, usuario, email</text>
-            <text class="n-field" x="816" y="113" font-size="11">nivel_acesso</text>
-            <text class="n-field" x="816" y="129" font-size="11">cargo, departamento</text>
-            <text class="n-field" x="816" y="145" font-size="11">photo</text>
-
-            <!-- Ordem (central) -->
-            <rect class="n-box" x="380" y="230" width="240" height="190" rx="8" stroke="var(--accent)" stroke-width="1.4"/>
-            <text class="n-title" x="398" y="254">Ordem</text>
-            <text class="n-field" x="398" y="272" font-size="10.5">ordens</text>
-            <text class="n-ink" x="398" y="292" font-size="11">id · PK</text>
-            <text class="n-field" x="398" y="309" font-size="11">numero_os (único)</text>
-            <text class="n-field" x="398" y="326" font-size="11">client_id · FK</text>
-            <text class="n-field" x="398" y="343" font-size="11">funcionario_id · FK</text>
-            <text class="n-field" x="398" y="360" font-size="11">status (7 estados)</text>
-            <text class="n-field" x="398" y="377" font-size="11">valor_total, valor_restante</text>
-            <text class="n-field" x="398" y="394" font-size="11">data_abertura, data_entrega</text>
-
-            <!-- TipoServico -->
-            <rect class="n-box" x="20" y="470" width="190" height="90" rx="8"/>
-            <text class="n-title" x="36" y="492">TipoServico</text>
-            <text class="n-field" x="36" y="509" font-size="10.5">tipos_servico</text>
-            <text class="n-ink" x="36" y="528" font-size="11">id · PK</text>
-            <text class="n-field" x="36" y="544" font-size="11">nome, slug, ativo</text>
-
-            <!-- ItemServico -->
-            <rect class="n-box" x="290" y="470" width="220" height="130" rx="8"/>
-            <text class="n-title" x="306" y="492">ItemServico</text>
-            <text class="n-field" x="306" y="509" font-size="10.5">itemservicos</text>
-            <text class="n-ink" x="306" y="528" font-size="11">id · PK</text>
-            <text class="n-field" x="306" y="544" font-size="11">ordem_id · FK</text>
-            <text class="n-field" x="306" y="560" font-size="11">tipo_servico_id · FK</text>
-            <text class="n-field" x="306" y="576" font-size="11">descricao, quantidade</text>
-            <text class="n-field" x="306" y="592" font-size="11">valor_unitario, medidas</text>
-
-            <!-- Pagamento -->
-            <rect class="n-box" x="610" y="470" width="200" height="110" rx="8"/>
-            <text class="n-title" x="626" y="492">Pagamento</text>
-            <text class="n-field" x="626" y="509" font-size="10.5">pagamentos</text>
-            <text class="n-ink" x="626" y="528" font-size="11">id · PK</text>
-            <text class="n-field" x="626" y="544" font-size="11">ordem_id · FK</text>
-            <text class="n-field" x="626" y="560" font-size="11">valor, forma_pagamento</text>
-            <text class="n-field" x="626" y="576" font-size="11">data_pagamento</text>
-
-            <!-- connectors -->
-            <path class="n-line" d="M120,140 L120,180 L430,180 L430,230" marker-end="url(#arrow2)"/>
-            <text class="n-label" x="128" y="155">1</text>
-            <text class="n-label" x="438" y="222">N</text>
-
-            <path class="n-line" d="M905,170 L905,200 L580,200 L580,230" marker-end="url(#arrow2)"/>
-            <text class="n-label" x="913" y="185">1</text>
-            <text class="n-label" x="588" y="222">N</text>
-
-            <path class="n-line" d="M430,420 L400,470" marker-end="url(#arrow2)"/>
-            <text class="n-label" x="405" y="415">1</text>
-            <text class="n-label" x="378" y="463">N</text>
-
-            <path class="n-line" d="M580,420 L710,470" marker-end="url(#arrow2)"/>
-            <text class="n-label" x="588" y="415">1</text>
-            <text class="n-label" x="686" y="463">N</text>
-
-            <path class="n-line" d="M210,520 L290,535" marker-end="url(#arrow2)"/>
-            <text class="n-label" x="216" y="513">1</text>
-            <text class="n-label" x="264" y="530">N</text>
-          </g>
-          <defs>
-            <marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6 Z" style="fill: var(--muted)"/>
-            </marker>
-          </defs>
-        </svg>
+          <div class="ent" style="left:20px; top:20px;">
+            <div class="ehead">Cliente</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li>name</li><li>cpf</li><li>ativo</li></ul>
+          </div>
+          <div class="ent" style="left:950px; top:20px;">
+            <div class="ehead">Funcionário (User)</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li>name / usuario</li><li>nivel_acesso</li><li>cargo</li></ul>
+          </div>
+          <div class="ent" style="left:20px; top:230px;">
+            <div class="ehead">MedidaCliente</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li><span>client_id</span><span class="ftag fk">FK</span></li><li>nome_medida</li><li>valor</li></ul>
+          </div>
+          <div class="ent" style="left:480px; top:230px; width:250px;">
+            <div class="ehead">Trabalho</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li><span>client_id</span><span class="ftag fk">FK</span></li><li><span>funcionario_id</span><span class="ftag fk">FK</span></li><li>numero_trabalho</li><li>status</li><li>valor_total / restante</li><li>sinal_adiantamento</li></ul>
+          </div>
+          <div class="ent" style="left:260px; top:460px;">
+            <div class="ehead">Peça</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li><span>trabalho_id</span><span class="ftag fk">FK</span></li><li>tipo_peca</li></ul>
+          </div>
+          <div class="ent" style="left:720px; top:460px;">
+            <div class="ehead">Pagamento</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li><span>trabalho_id</span><span class="ftag fk">FK</span></li><li>valor</li><li>forma_pagamento</li></ul>
+          </div>
+          <div class="ent" style="left:20px; top:680px;">
+            <div class="ehead">FotoPeça</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li><span>peca_id</span><span class="ftag fk">FK</span></li><li>path</li></ul>
+          </div>
+          <div class="ent" style="left:280px; top:680px;">
+            <div class="ehead">Serviço</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li><span>peca_id</span><span class="ftag fk">FK</span></li><li><span>tipo_servico_id</span><span class="ftag fk">FK</span></li><li>valor</li></ul>
+          </div>
+          <div class="ent catalogo" style="left:520px; top:680px;">
+            <div class="ehead">TipoPeça</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li>nome</li><li>slug</li><li>ativo</li></ul>
+          </div>
+          <div class="ent catalogo" style="left:780px; top:680px;">
+            <div class="ehead">TipoServiço</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li>nome</li><li>slug</li><li>ativo</li></ul>
+          </div>
+          <div class="ent singleton" style="left:950px; top:900px;">
+            <div class="ehead">Configuração</div>
+            <ul><li><span>id</span><span class="ftag pk">PK</span></li><li>nome do ateliê</li><li>dias_historico</li></ul>
+          </div>
+        </div>
       </div>
-      <p class="diagram-caption">Ordem é o hub do domínio: toda consulta de histórico (de um cliente, de um funcionário, de um pagamento) passa por ela.</p>
+      <div class="legend">
+        <span class="li"><span class="dot dot-ok"></span> linha sólida = FK real no banco</span>
+        <span class="li"><span class="dot dot-warn"></span> linha tracejada = validação por slug, sem FK física (Peça → TipoPeça)</span>
+        <span class="li"><span class="dot dot-crit"></span> Configuração é singleton — sem relacionamentos</span>
+      </div>
+      <p class="diagram-caption">Trabalho é o hub do domínio: toda consulta de histórico (de um cliente, de um funcionário, de um pagamento) passa por ele. Pagamento nunca pertence a uma peça isolada, sempre ao Trabalho inteiro.</p>
+    </section>
+
+    <!-- ============ DIAGRAMA DE CLASSES ============ -->
+    <section class="section" id="classes">
+      <p class="kicker">02 &middot; Domínio</p>
+      <h2>Diagrama de classes</h2>
+      <p class="section-lede">Os mesmos onze models, agora com o comportamento que cada um carrega — relacionamentos Eloquent, regras de cálculo e accessors lidos direto de <code>app/Models</code>.</p>
+
+      <div class="diagram">
+        <div class="cls-canvas">
+          <svg viewBox="0 0 1180 1040" width="1180" height="1040">
+            <defs>
+              <marker id="cls-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="var(--muted)"></path>
+              </marker>
+            </defs>
+            <path d="M270,140 C 380,140 380,270 480,290" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="360" y="170" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M940,130 C 830,130 830,270 740,290" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="840" y="170" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M150,184 L150,230" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="158" y="215" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M580,470 C 520,500 460,500 420,520" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="490" y="510" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M680,470 C 750,500 810,500 840,520" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="740" y="510" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M310,640 C 270,680 220,700 170,730" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="220" y="700" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M400,640 L 400,730" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="408" y="695" font-size="11" fill="var(--muted)">1:N</text>
+            <path d="M500,610 C 570,660 610,690 620,730" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#cls-arrow)"></path>
+            <text x="490" y="680" font-size="10" fill="var(--muted)">valida slug</text>
+            <path d="M540,792 L 800,792" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#cls-arrow)"></path>
+            <text x="600" y="784" font-size="11" fill="var(--muted)">N:1 (FK)</text>
+          </svg>
+
+          <div class="cls" style="left:20px; top:20px;">
+            <div class="chead">Cliente</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">trabalhos(), medidas()</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">1:N Trabalho · 1:N MedidaCliente</p></div>
+          </div>
+          <div class="cls" style="left:930px; top:20px;">
+            <div class="chead">Funcionário (User)</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">isAdmin(), isGerente(),<br>canManageFuncionarios()</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">1:N Trabalho (responsável)</p></div>
+          </div>
+          <div class="cls" style="left:20px; top:230px;">
+            <div class="chead">MedidaCliente</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">client()</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">N:1 Cliente</p></div>
+          </div>
+          <div class="cls" style="left:480px; top:280px; width:280px;">
+            <div class="chead">Trabalho</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">client(), funcionario(), pecas(),<br>pagamentos(), gerarNumeroTrabalho(),<br>calcularValorTotal(),<br>recalcularValorRestante(),<br>getStatusLabelAttribute()</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">N:1 Cliente · N:1 Funcionário<br>1:N Peça · 1:N Pagamento</p></div>
+          </div>
+          <div class="cls" style="left:190px; top:520px; width:270px;">
+            <div class="chead">Peça</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">trabalho(), servicos(), fotos(),<br>tipoPeca() (por slug),<br>getTipoPecaLabelAttribute(),<br>getSubtotalAttribute(),<br>getIlustracaoAttribute()</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">N:1 Trabalho · 1:N Serviço<br>1:N FotoPeça · valida TipoPeça</p></div>
+          </div>
+          <div class="cls" style="left:700px; top:520px;">
+            <div class="chead">Pagamento</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">trabalho(), booted()<br>→ recalcula valor_restante</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">N:1 Trabalho</p></div>
+          </div>
+          <div class="cls" style="left:20px; top:730px;">
+            <div class="chead">FotoPeça</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">peca()</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">N:1 Peça</p></div>
+          </div>
+          <div class="cls" style="left:290px; top:730px;">
+            <div class="chead">Serviço</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">peca(), tipoServico()</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">N:1 Peça · N:1 TipoServiço (FK)</p></div>
+          </div>
+          <div class="cls catalogo" style="left:540px; top:730px;">
+            <div class="chead">TipoPeça</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">pecas() (por slug)</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">1:N Peça — sem FK física</p></div>
+          </div>
+          <div class="cls catalogo" style="left:800px; top:730px;">
+            <div class="chead">TipoServiço</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">servicos(): HasMany</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">1:N Serviço — FK real</p></div>
+          </div>
+          <div class="cls singleton" style="left:930px; top:900px;">
+            <div class="chead">Configuração</div>
+            <div class="cbody"><p class="clabel">Métodos</p><p class="cline">atual(): static self</p></div>
+            <div class="cbody"><p class="clabel">Relações</p><p class="cline">nenhuma — linha única</p></div>
+          </div>
+        </div>
+      </div>
+      <p class="diagram-caption">Mesma topologia do DER, agora com o comportamento de cada model — métodos e relações lidos direto de <code>app/Models</code>.</p>
     </section>
 
     <!-- ============ CASOS DE USO ============ -->
     <section class="section" id="casos-de-uso">
       <p class="kicker">03 &middot; Comportamento</p>
       <h2>Diagrama de casos de uso</h2>
-      <p class="section-lede">Dois perfis efetivos de acesso. <strong>Funcionário</strong> cobre o dia a dia operacional; <strong>Gerente</strong> e <strong>Administrador</strong> herdam tudo isso e ganham acesso a três áreas administrativas — na prática, gerente e administrador têm exatamente as mesmas permissões no sistema hoje.</p>
+      <p class="section-lede">Três papéis de acesso (<code>nivel_acesso</code>, aplicados via Policies/Gates). A maioria das ações do dia a dia é liberada para qualquer funcionário logado — as exceções (excluir funcionário, reabrir Trabalho, gerenciar catálogos) ficam restritas a Gerente e/ou Administrador.</p>
 
       <div class="diagram">
-        <svg viewBox="0 0 900 640" role="img" aria-label="Diagrama de casos de uso com os atores Funcionário e Gerente/Administrador">
-          <g font-size="12">
-            <rect x="190" y="20" width="650" height="580" rx="14" class="n-box" stroke-dasharray="0"/>
-            <text class="n-field" x="515" y="44" text-anchor="middle" font-size="11" letter-spacing="1">SISTEMA ATELIAH</text>
+        <div class="uc-canvas">
+          <svg viewBox="0 0 1000 600" width="1000" height="600">
+            <defs>
+              <marker id="uc-gen" markerWidth="14" markerHeight="12" refX="12" refY="6" orient="auto">
+                <path d="M0,0 L12,6 L0,12 Z" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.2"></path>
+              </marker>
+            </defs>
+            <rect x="230" y="30" width="740" height="550" rx="14" fill="none" stroke="var(--line)" stroke-dasharray="4 4"></rect>
 
-            <!-- Actor: Funcionário -->
-            <g transform="translate(60,300)">
-              <circle cx="0" cy="0" r="10" class="n-box"/>
-              <line x1="0" y1="10" x2="0" y2="42" class="n-line"/>
-              <line x1="-14" y1="20" x2="14" y2="20" class="n-line"/>
-              <line x1="0" y1="42" x2="-12" y2="64" class="n-line"/>
-              <line x1="0" y1="42" x2="12" y2="64" class="n-line"/>
-              <text class="n-title" x="0" y="82" text-anchor="middle" font-size="12">Funcionário</text>
-            </g>
+            <!-- Administrador -->
+            <circle cx="70" cy="60" r="11" fill="none" stroke="var(--ink)" stroke-width="1.4"></circle>
+            <line x1="70" y1="71" x2="70" y2="105" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="56" y1="85" x2="84" y2="85" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="70" y1="105" x2="58" y2="130" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="70" y1="105" x2="82" y2="130" stroke="var(--ink)" stroke-width="1.4"></line>
 
-            <!-- Actor: Gerente/Administrador -->
-            <g transform="translate(60,500)">
-              <circle cx="0" cy="0" r="10" class="n-box"/>
-              <line x1="0" y1="10" x2="0" y2="42" class="n-line"/>
-              <line x1="-14" y1="20" x2="14" y2="20" class="n-line"/>
-              <line x1="0" y1="42" x2="-12" y2="64" class="n-line"/>
-              <line x1="0" y1="42" x2="12" y2="64" class="n-line"/>
-              <text class="n-title" x="0" y="82" text-anchor="middle" font-size="12">Gerente /</text>
-              <text class="n-title" x="0" y="96" text-anchor="middle" font-size="12">Administrador</text>
-            </g>
+            <!-- Gerente -->
+            <circle cx="70" cy="260" r="11" fill="none" stroke="var(--ink)" stroke-width="1.4"></circle>
+            <line x1="70" y1="271" x2="70" y2="305" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="56" y1="285" x2="84" y2="285" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="70" y1="305" x2="58" y2="330" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="70" y1="305" x2="82" y2="330" stroke="var(--ink)" stroke-width="1.4"></line>
 
-            <!-- Generalization arrow (hollow triangle) -->
-            <path d="M60,470 L60,340" class="n-line" stroke-dasharray="0"/>
-            <path d="M60,330 L52,344 L68,344 Z" class="n-box" stroke="var(--muted)"/>
+            <!-- Funcionário -->
+            <circle cx="70" cy="470" r="11" fill="none" stroke="var(--ink)" stroke-width="1.4"></circle>
+            <line x1="70" y1="481" x2="70" y2="515" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="56" y1="495" x2="84" y2="495" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="70" y1="515" x2="58" y2="540" stroke="var(--ink)" stroke-width="1.4"></line>
+            <line x1="70" y1="515" x2="82" y2="540" stroke="var(--ink)" stroke-width="1.4"></line>
 
-            <!-- Shared use cases -->
-            <g>
-              <ellipse cx="350" cy="75" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="350" y="80" text-anchor="middle" font-size="11.5">Fazer login</text>
+            <!-- Generalização: Administrador --|> Gerente --|> Funcionário -->
+            <path d="M70,131 L70,244" fill="none" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#uc-gen)"></path>
+            <path d="M70,331 L70,454" fill="none" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#uc-gen)"></path>
 
-              <ellipse cx="350" cy="135" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="350" y="140" text-anchor="middle" font-size="11.5">Recuperar senha</text>
+            <!-- Associações ator → grupo de casos de uso -->
+            <path d="M85,90 L260,95" fill="none" stroke="var(--muted)" stroke-width="1.2"></path>
+            <path d="M85,280 L260,275" fill="none" stroke="var(--muted)" stroke-width="1.2"></path>
+            <path d="M85,485 L260,470" fill="none" stroke="var(--muted)" stroke-width="1.2"></path>
+          </svg>
 
-              <ellipse cx="350" cy="195" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="350" y="200" text-anchor="middle" font-size="11.5">Gerenciar clientes</text>
+          <div class="uc-boundary-label">Sistema Ateliah</div>
 
-              <ellipse cx="350" cy="255" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="350" y="252" text-anchor="middle" font-size="11.5">Gerenciar ordens</text>
-              <text class="n-ink" x="350" y="266" text-anchor="middle" font-size="11.5">de serviço</text>
+          <div class="uc-actor-label" style="left:70px; top:144px;">Administrador<span class="sub">acesso total</span></div>
+          <div class="uc-actor-label" style="left:70px; top:344px;">Gerente<span class="sub">operação + catálogos</span></div>
+          <div class="uc-actor-label" style="left:70px; top:554px;">Funcionário<span class="sub">operação do dia a dia</span></div>
 
-              <ellipse cx="350" cy="315" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="350" y="312" text-anchor="middle" font-size="11.5">Mover OS no</text>
-              <text class="n-ink" x="350" y="326" text-anchor="middle" font-size="11.5">quadro Kanban</text>
-
-              <ellipse cx="350" cy="375" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="350" y="380" text-anchor="middle" font-size="11.5">Registrar pagamento</text>
-
-              <ellipse cx="350" cy="435" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="350" y="440" text-anchor="middle" font-size="11.5">Emitir PDF da OS</text>
-            </g>
-
-            <!-- Admin-only use cases -->
-            <g>
-              <ellipse cx="690" cy="150" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="690" y="155" text-anchor="middle" font-size="11.5">Acessar dashboard</text>
-
-              <ellipse cx="690" cy="300" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="690" y="305" text-anchor="middle" font-size="11.5">Gerenciar funcionários</text>
-
-              <ellipse cx="690" cy="450" rx="118" ry="25" class="n-box"/>
-              <text class="n-ink" x="690" y="447" text-anchor="middle" font-size="11.5">Gerenciar tipos</text>
-              <text class="n-ink" x="690" y="461" text-anchor="middle" font-size="11.5">de serviço</text>
-            </g>
-
-            <!-- lines: Funcionário to shared -->
-            <g class="n-line">
-              <line x1="70" y1="310" x2="232" y2="80"/>
-              <line x1="70" y1="315" x2="232" y2="138"/>
-              <line x1="72" y1="320" x2="232" y2="196"/>
-              <line x1="74" y1="322" x2="232" y2="255"/>
-              <line x1="74" y1="324" x2="232" y2="315"/>
-              <line x1="72" y1="330" x2="232" y2="375"/>
-              <line x1="70" y1="335" x2="232" y2="435"/>
-            </g>
-
-            <!-- lines: Gerente/Admin to admin-only -->
-            <g class="n-line">
-              <line x1="72" y1="490" x2="572" y2="155"/>
-              <line x1="74" y1="500" x2="572" y2="300"/>
-              <line x1="72" y1="510" x2="572" y2="447"/>
-            </g>
-          </g>
-        </svg>
+          <div class="uc-box" style="left:260px; top:40px; height:100px;">
+            <h4>Exclusivo do Administrador</h4>
+            <ul><li>Gerenciar Funcionários (CRUD)</li><li>Reabrir Trabalho entregue/cancelado</li></ul>
+          </div>
+          <div class="uc-box" style="left:260px; top:220px; height:110px;">
+            <h4>Gerente e Administrador</h4>
+            <ul><li>Acessar Dashboard</li><li>Gerenciar Tipos de Peça/Serviço</li><li>Editar Dados do Ateliê</li></ul>
+          </div>
+          <div class="uc-box" style="left:260px; top:390px; height:180px;">
+            <h4>Todos os papéis (uso diário)</h4>
+            <ul><li>Fazer login / recuperar senha</li><li>Buscar Clientes e Trabalhos</li><li>Gerenciar clientes e medidas</li><li>Cadastrar/editar Trabalho e mover no Kanban</li><li>Registrar pagamento e emitir PDF</li><li>Ver Agenda e Recebimentos</li><li>Editar o próprio perfil</li></ul>
+          </div>
+        </div>
       </div>
-      <p class="diagram-caption">A seta cheia entre os atores é uma generalização UML: "Gerente / Administrador" herda todos os casos de uso de "Funcionário" e soma três exclusivos.</p>
+      <p class="diagram-caption">Seta vazada = generalização UML: Administrador herda tudo de Gerente, que herda tudo de Funcionário — por isso cada ator só se conecta aos casos de uso que <em>adiciona</em> em relação ao papel anterior.</p>
 
       <div class="table-wrap">
         <table>
           <thead><tr><th>Caso de uso</th><th>Quem acessa</th><th>Onde no sistema</th></tr></thead>
           <tbody>
             <tr><td>Fazer login / recuperar senha</td><td>Todos</td><td><span class="chip">/login</span> <span class="chip">/esqueci-senha</span></td></tr>
-            <tr><td>Gerenciar clientes (CRUD)</td><td>Funcionário, Gerente, Administrador</td><td><span class="chip">/clientes/*</span></td></tr>
-            <tr><td>Gerenciar ordens de serviço (CRUD)</td><td>Funcionário, Gerente, Administrador</td><td><span class="chip">/ordens_servicos/*</span></td></tr>
-            <tr><td>Mover OS no quadro Kanban</td><td>Funcionário, Gerente, Administrador</td><td><span class="chip">/ordens_servicos</span> (drag-and-drop)</td></tr>
-            <tr><td>Registrar / excluir pagamento</td><td>Funcionário, Gerente, Administrador</td><td><span class="chip">/ordens_servicos/{id}/pagamentos</span></td></tr>
-            <tr><td>Emitir PDF da OS</td><td>Funcionário, Gerente, Administrador</td><td><span class="chip">/ordens_servicos/{id}/pdf</span></td></tr>
-            <tr><td>Acessar dashboard</td><td>Gerente, Administrador</td><td><span class="chip">/dashboard</span></td></tr>
-            <tr><td>Gerenciar funcionários (CRUD)</td><td>Gerente, Administrador</td><td><span class="chip">/funcionarios/*</span></td></tr>
-            <tr><td>Gerenciar tipos de serviço</td><td>Gerente, Administrador</td><td><span class="chip">/dashboard/configuracoes</span></td></tr>
+            <tr><td>Buscar Clientes e Trabalhos</td><td>Administrador, Gerente, Funcionário</td><td><span class="chip">/buscar</span></td></tr>
+            <tr><td>Gerenciar clientes (CRUD) e medidas</td><td>Administrador, Gerente, Funcionário</td><td><span class="chip">/clientes/*</span></td></tr>
+            <tr><td>Cadastrar / editar Trabalho</td><td>Administrador, Gerente, Funcionário</td><td><span class="chip">/trabalhos/*</span></td></tr>
+            <tr><td>Mover Trabalho no quadro Kanban</td><td>Administrador, Gerente, Funcionário</td><td><span class="chip">/trabalhos/{id}</span> (drag-and-drop)</td></tr>
+            <tr><td>Reabrir Trabalho entregue/cancelado</td><td>Administrador</td><td><span class="chip">/trabalhos/{id}/reabrir</span></td></tr>
+            <tr><td>Registrar / excluir pagamento</td><td>Administrador, Gerente, Funcionário</td><td><span class="chip">/trabalhos/{id}/pagamentos</span></td></tr>
+            <tr><td>Emitir PDF do Trabalho</td><td>Administrador, Gerente, Funcionário</td><td><span class="chip">/trabalhos/{id}/pdf</span></td></tr>
+            <tr><td>Ver Agenda e Recebimentos</td><td>Administrador, Gerente, Funcionário</td><td><span class="chip">/agenda</span> <span class="chip">/receber</span></td></tr>
+            <tr><td>Acessar Dashboard</td><td>Administrador, Gerente</td><td><span class="chip">/dashboard</span></td></tr>
+            <tr><td>Gerenciar funcionários (CRUD)</td><td>Administrador</td><td><span class="chip">/funcionarios/*</span></td></tr>
+            <tr><td>Gerenciar Tipos de Peça/Serviço</td><td>Administrador, Gerente</td><td><span class="chip">/dashboard/configuracoes/tipos-*</span></td></tr>
+            <tr><td>Editar Dados do Ateliê</td><td>Administrador, Gerente</td><td><span class="chip">/dashboard/configuracoes/atelie</span></td></tr>
+            <tr><td>Editar o próprio perfil</td><td>Todos</td><td><span class="chip">/perfil</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -735,56 +929,51 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
     <!-- ============ FLUXO STATUS ============ -->
     <section class="section" id="fluxo-status">
       <p class="kicker">03 &middot; Comportamento</p>
-      <h2>Ciclo de vida de uma Ordem de Serviço</h2>
-      <p class="section-lede">Cinco status formam o fluxo principal, visível como colunas do quadro Kanban. De qualquer um deles (exceto já Finalizada) a OS pode ser cancelada; uma vez Finalizada ou Cancelada, o status é definitivo — não existe caminho de volta.</p>
+      <h2>Ciclo de vida do Trabalho — jornada da peça</h2>
+      <p class="section-lede">Quatro status formam o fluxo principal, visível como colunas do quadro Kanban. De qualquer etapa antes de Entregue o Trabalho pode ser cancelado; a única forma de voltar atrás depois de Entregue/Cancelada é a ação explícita de reabrir, restrita ao Administrador.</p>
 
       <div class="diagram">
-        <svg viewBox="0 0 980 300" role="img" aria-label="Fluxograma do status da Ordem de Serviço: Aberta, Em Andamento, Aguardando Material, Pronta para Retirada, Finalizada, com desvio para Cancelada">
+        <svg viewBox="0 0 980 300" role="img" aria-label="Fluxograma do status do Trabalho: Recebido, Em Produção, Pronto, Entregue, com desvio para Cancelada">
           <g font-size="12">
             <circle cx="6" cy="70" r="6" class="n-accent"/>
             <path class="n-accent-line" d="M12,70 L18,70" marker-end="url(#arrow3)"/>
 
             <g>
-              <rect class="n-box" x="20" y="40" width="150" height="60" rx="8" stroke="var(--accent)"/>
-              <text class="n-ink" x="95" y="75" text-anchor="middle" font-size="12.5">Aberta</text>
+              <rect class="n-box" x="20" y="40" width="190" height="60" rx="8" stroke="var(--accent)"/>
+              <text class="n-ink" x="115" y="70" text-anchor="middle" font-size="12.5">Recebido</text>
+              <text class="n-field" x="115" y="86" text-anchor="middle" font-size="10">status inicial</text>
             </g>
-            <path class="n-line" d="M170,70 L210,70" marker-end="url(#arrow3)"/>
+            <path class="n-line" d="M210,70 L250,70" marker-end="url(#arrow3)"/>
 
             <g>
-              <rect class="n-box" x="210" y="40" width="150" height="60" rx="8"/>
-              <text class="n-ink" x="285" y="75" text-anchor="middle" font-size="12.5">Em Andamento</text>
+              <rect class="n-box" x="250" y="40" width="190" height="60" rx="8"/>
+              <text class="n-ink" x="345" y="70" text-anchor="middle" font-size="12.5">Em Produção</text>
+              <text class="n-field" x="345" y="86" text-anchor="middle" font-size="10">grava data_producao_iniciada</text>
             </g>
-            <path class="n-line" d="M360,70 L400,70" marker-end="url(#arrow3)"/>
+            <path class="n-line" d="M440,70 L480,70" marker-end="url(#arrow3)"/>
 
             <g>
-              <rect class="n-box" x="400" y="40" width="150" height="60" rx="8"/>
-              <text class="n-ink" x="475" y="70" text-anchor="middle" font-size="12">Aguardando</text>
-              <text class="n-ink" x="475" y="86" text-anchor="middle" font-size="12">Material</text>
+              <rect class="n-box" x="480" y="40" width="190" height="60" rx="8"/>
+              <text class="n-ink" x="575" y="70" text-anchor="middle" font-size="12.5">Pronto</text>
+              <text class="n-field" x="575" y="86" text-anchor="middle" font-size="10">aguardando retirada</text>
             </g>
-            <path class="n-line" d="M550,70 L590,70" marker-end="url(#arrow3)"/>
+            <path class="n-line" d="M670,70 L710,70" marker-end="url(#arrow3)"/>
 
             <g>
-              <rect class="n-box" x="590" y="40" width="150" height="60" rx="8"/>
-              <text class="n-ink" x="665" y="70" text-anchor="middle" font-size="12">Pronta para</text>
-              <text class="n-ink" x="665" y="86" text-anchor="middle" font-size="12">Retirada</text>
-            </g>
-            <path class="n-line" d="M740,70 L780,70" marker-end="url(#arrow3)"/>
-
-            <g>
-              <rect class="n-box" x="780" y="40" width="150" height="60" rx="8" stroke="var(--ok)"/>
-              <text class="n-ink" x="855" y="75" text-anchor="middle" font-size="12.5">Finalizada</text>
+              <rect class="n-box" x="710" y="40" width="190" height="60" rx="8" stroke="var(--ok)"/>
+              <text class="n-ink" x="805" y="70" text-anchor="middle" font-size="12.5">Entregue</text>
+              <text class="n-field" x="805" y="86" text-anchor="middle" font-size="10">grava data_finalizacao</text>
             </g>
 
             <!-- cancel branch -->
             <g>
-              <rect class="n-box" x="400" y="210" width="180" height="60" rx="8" stroke="var(--crit)"/>
-              <text class="n-ink" x="490" y="245" text-anchor="middle" font-size="12.5">Cancelada</text>
+              <rect class="n-box" x="460" y="210" width="190" height="60" rx="8" stroke="var(--crit)"/>
+              <text class="n-ink" x="555" y="245" text-anchor="middle" font-size="12.5">Cancelada</text>
             </g>
-            <path class="n-line" d="M95,100 L95,150 L400,235" marker-end="url(#arrow3)" stroke-dasharray="4 3"/>
-            <path class="n-line" d="M285,100 L285,160 L400,238" marker-end="url(#arrow3)" stroke-dasharray="4 3"/>
-            <path class="n-line" d="M475,100 L475,210" marker-end="url(#arrow3)" stroke-dasharray="4 3"/>
-            <path class="n-line" d="M665,100 L665,160 L580,235" marker-end="url(#arrow3)" stroke-dasharray="4 3"/>
-            <text class="n-label" x="490" y="290" text-anchor="middle" font-size="10.5">cancelável a partir de qualquer etapa acima — nunca a partir de Finalizada</text>
+            <path class="n-line" d="M115,100 L115,160 L460,235" marker-end="url(#arrow3)" stroke-dasharray="4 3"/>
+            <path class="n-line" d="M345,100 L345,170 L460,240" marker-end="url(#arrow3)" stroke-dasharray="4 3"/>
+            <path class="n-line" d="M575,100 L575,210" marker-end="url(#arrow3)" stroke-dasharray="4 3"/>
+            <text class="n-label" x="555" y="290" text-anchor="middle" font-size="10.5">cancelável a partir de qualquer etapa antes de Entregue; grava data_cancelamento</text>
           </g>
           <defs>
             <marker id="arrow3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
@@ -793,12 +982,12 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
           </defs>
         </svg>
       </div>
-      <p class="diagram-caption">Existe ainda um sétimo status, <span class="chip">aguardando_aprovacao</span>, alcançável pelo formulário de edição mas fora do quadro Kanban — usado em casos que fogem do fluxo padrão.</p>
+      <p class="diagram-caption"><strong>Reabrir</strong> (restrito a Administrador): Entregue → volta para Pronto · Cancelada → volta para Recebido. Usado para corrigir um erro sem recriar o Trabalho do zero — as datas de finalização/cancelamento são limpas nesse momento.</p>
 
       <div class="legend">
-        <span class="li"><span class="dot dot-ok"></span> Aberta → Finalizada: transição livre entre as 5 etapas, sem regra de sequência obrigatória.</span>
-        <span class="li"><span class="dot dot-warn"></span> Cancelar registra <code>data_cancelamento</code>; finalizar registra <code>data_finalizacao</code>.</span>
-        <span class="li"><span class="dot dot-crit"></span> Finalizada/Cancelada são estados terminais — o servidor rejeita qualquer mudança a partir deles.</span>
+        <span class="li"><span class="dot dot-ok"></span> Recebido → Entregue: sentido único, sem pular etapas — cada transição grava a data correspondente uma única vez.</span>
+        <span class="li"><span class="dot dot-warn"></span> Cancelar registra <code>data_cancelamento</code>; entregar registra <code>data_finalizacao</code>.</span>
+        <span class="li"><span class="dot dot-crit"></span> Entregue/Cancelada são estados terminais para o dia a dia — só o Administrador tem uma porta de correção (reabrir).</span>
       </div>
     </section>
 
@@ -834,42 +1023,87 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
       <p class="diagram-caption">A mensagem de sucesso é sempre a mesma exista ou não o e-mail na base — evita confirmar pra um atacante se um endereço está cadastrado.</p>
     </section>
 
-    <!-- ============ FLUXO CRIAÇÃO OS ============ -->
+    <!-- ============ DIAGRAMA DE SEQUÊNCIA ============ -->
     <section class="section" id="fluxo-criacao">
       <p class="kicker">03 &middot; Comportamento</p>
-      <h2>Criar uma Ordem de Serviço</h2>
-      <p class="section-lede">O valor total exibido durante o preenchimento é só uma prévia — quem decide o valor que vai pro banco é sempre o servidor.</p>
+      <h2>Diagrama de sequência — criar um Trabalho</h2>
+      <p class="section-lede">O fluxo mais crítico do sistema: <code>TrabalhoController::store()</code> só confirma a transação depois de gravar o Trabalho, sincronizar todas as peças/serviços/fotos e recalcular o valor total a partir do que foi salvo — nunca do que o formulário enviou.</p>
 
-      <div class="flow">
-        <div class="flow-step"><span class="n">01</span><span class="t">Seleciona o cliente</span><span class="d">mostra telefone/e-mail</span></div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-step"><span class="n">02</span><span class="t">Adiciona itens</span><span class="d">tipo, qtd., valor unitário</span></div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-step"><span class="n">03</span><span class="t">Total ao vivo (JS)</span><span class="d">soma qtd. × valor, em tela</span></div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-step"><span class="n">04</span><span class="t">Envia o formulário</span><span class="d">POST /ordens_servicos</span></div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-step"><span class="n">05</span><span class="t">Servidor recalcula</span><span class="d">ignora o total recebido</span></div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-step"><span class="n">06</span><span class="t">Salva e numera</span><span class="d">OS + itens numa transação</span></div>
+      <div class="diagram">
+        <div class="seq-canvas">
+          <div class="seq-lane-head" style="left:110px; background: var(--panel); color: var(--ink); border: 1.5px solid var(--line);">Navegador</div>
+          <div class="seq-lane-head" style="left:340px; background: var(--accent);">Rota (web.php)</div>
+          <div class="seq-lane-head" style="left:570px; background: var(--warn);">StoreTrabalhoRequest</div>
+          <div class="seq-lane-head" style="left:800px; background: var(--ink); color: var(--panel);">TrabalhoController</div>
+          <div class="seq-lane-head" style="left:1030px; background: var(--muted);">Banco de Dados</div>
+
+          <div class="seq-lane-line" style="left:110px;"></div>
+          <div class="seq-lane-line" style="left:340px;"></div>
+          <div class="seq-lane-line" style="left:570px;"></div>
+          <div class="seq-lane-line" style="left:800px;"></div>
+          <div class="seq-lane-line" style="left:1030px;"></div>
+
+          <svg viewBox="0 0 1180 660" width="1180" height="660">
+            <defs>
+              <marker id="seq-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="var(--muted)"></path>
+              </marker>
+            </defs>
+            <path d="M110,86 L340,86" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M340,140 L570,140" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M340,204 L800,204" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,258 L1030,258" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,288 C 870,288 870,310 800,310" fill="none" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,340 L1030,340" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,370 C 870,370 870,392 800,392" fill="none" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,422 L1030,422" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,452 C 870,452 870,474 800,474" fill="none" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,506 L1030,506" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,550 L1030,550" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#seq-arrow)"></path>
+            <path d="M800,596 L110,596" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#seq-arrow)"></path>
+          </svg>
+
+          <div class="seq-label" style="left:225px; top:66px; width:250px; transform:translateX(-50%);">POST /trabalhos (dados do wizard)</div>
+          <div class="seq-label" style="left:455px; top:120px; width:250px; transform:translateX(-50%);">valida (peças, serviços, teto do sinal)</div>
+          <div class="seq-note" style="left:570px; top:160px; width:250px; transform:translateX(-50%);">inválido → 422 + erros; fluxo termina aqui</div>
+          <div class="seq-label" style="left:570px; top:184px; width:280px; transform:translateX(-50%);">store(request) — segue se válido</div>
+          <div class="seq-label" style="left:915px; top:238px; width:210px; transform:translateX(-50%);">beginTransaction()</div>
+          <div class="seq-self-label" style="left:800px; top:270px; width:280px; transform:translateX(-50%);">gerarNumeroTrabalho() + monta Trabalho(status: recebido)</div>
+          <div class="seq-label" style="left:915px; top:320px; width:210px; transform:translateX(-50%);">INSERT trabalhos</div>
+          <div class="seq-self-label" style="left:800px; top:352px; width:280px; transform:translateX(-50%);">sincronizarPecas(): cria Peça, Serviço e FotoPeça</div>
+          <div class="seq-label" style="left:915px; top:402px; width:250px; transform:translateX(-50%);">INSERT pecas / servicos / fotos_peca</div>
+          <div class="seq-self-label" style="left:800px; top:434px; width:280px; transform:translateX(-50%);">calcularValorTotal() a partir dos serviços salvos</div>
+          <div class="seq-label" style="left:915px; top:486px; width:260px; transform:translateX(-50%);">UPDATE trabalhos (valor_total, valor_restante)</div>
+          <div class="seq-label" style="left:915px; top:530px; width:210px; transform:translateX(-50%);">commit()</div>
+          <div class="seq-label" style="left:455px; top:576px; width:290px; transform:translateX(-50%);">redirect + "Trabalho criado com sucesso!"</div>
+        </div>
       </div>
-      <p class="diagram-caption">Passo 5 é deliberado: o total calculado em JS é só experiência de uso — se alguém alterar o campo pelo DevTools antes de enviar, o valor gravado é sempre <code>Σ (quantidade × valor_unitario)</code> recalculado no Controller.</p>
+
+      <div class="legend">
+        <span class="li"><span class="dot dot-ok"></span> chamada síncrona</span>
+        <span class="li"><span class="dot dot-warn"></span> curva à direita = chamada do Controller a si mesmo</span>
+        <span class="li"><span class="dot dot-crit"></span> Em exceção: <code>DB::rollBack()</code> desfaz tudo, <code>Log::error()</code> registra o erro real e o usuário recebe uma mensagem genérica.</span>
+      </div>
+      <p class="diagram-caption">O total é sempre recalculado no servidor a partir dos serviços já persistidos (passo <code>calcularValorTotal()</code>) — o que o JS mostra durante o preenchimento é só experiência de uso, nunca aceito direto do cliente.</p>
     </section>
 
     <!-- ============ SEGURANÇA ============ -->
     <section class="section" id="seguranca">
       <p class="kicker">04 &middot; Engenharia</p>
       <h2>Segurança e permissões</h2>
-      <p class="section-lede">Três Policies (um por model gerenciável) mais um Gate solto para o Dashboard, que não corresponde a nenhum model específico.</p>
+      <p class="section-lede">Três Policies (Client, User, Trabalho) mais um Gate solto (<code>gerenciar-dashboard</code>) para o Dashboard, que não corresponde a nenhum model específico.</p>
 
       <div class="table-wrap">
         <table>
           <thead><tr><th>Recurso</th><th>Administrador</th><th>Gerente</th><th>Funcionário</th></tr></thead>
           <tbody>
             <tr><td>Clientes (ver, criar, editar, excluir)</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td></tr>
-            <tr><td>Ordens de serviço (ver, criar, editar, excluir)</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td></tr>
-            <tr><td>Funcionários (ver, criar, editar, excluir)</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-crit"></span>Não</td></tr>
-            <tr><td>Dashboard e Configurações</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-crit"></span>Não</td></tr>
+            <tr><td>Trabalhos (ver, criar, editar, excluir)</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td></tr>
+            <tr><td>Reabrir Trabalho entregue/cancelado</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-crit"></span>Não</td><td><span class="dot dot-crit"></span>Não</td></tr>
+            <tr><td>Funcionários (ver, criar, editar, excluir)</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-crit"></span>Não</td><td><span class="dot dot-crit"></span>Não</td></tr>
+            <tr><td>Dashboard</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-crit"></span>Não</td></tr>
+            <tr><td>Catálogos (Tipo de Peça/Serviço) e Dados do Ateliê</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-crit"></span>Não</td></tr>
+            <tr><td>Meu perfil (nome/senha/foto)</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td><td><span class="dot dot-ok"></span>Sim</td></tr>
           </tbody>
         </table>
       </div>
@@ -877,9 +1111,11 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
       <h3>Outras medidas</h3>
       <div class="cards">
         <div class="card"><h4>Senhas com hash</h4><p>Cast <code>'password' =&gt; 'hashed'</code> no model User — qualquer atribuição ao campo já sai hasheada, sem chamada manual espalhada pelo código.</p></div>
-        <div class="card"><h4>Rate limit no login</h4><p><code>throttle:5,1</code> na rota de login — 5 tentativas por minuto por combinação de IP/sessão.</p></div>
+        <div class="card"><h4>Rate limit no login</h4><p><code>throttle:5,1</code> na rota de login e na recuperação de senha — 5 tentativas por minuto por IP.</p></div>
         <div class="card"><h4>CSRF em todo formulário</h4><p>Padrão do Laravel — token de sessão validado em todo POST/PUT/PATCH/DELETE.</p></div>
-        <div class="card"><h4>Soft delete</h4><p>Client, User, Ordem e ItemServico nunca são apagados de fato — preserva histórico e integridade referencial.</p></div>
+        <div class="card"><h4>Soft delete</h4><p>Client, User, Trabalho, Peça e Serviço nunca são apagados de fato — preserva histórico e integridade referencial.</p></div>
+        <div class="card"><h4>Erros nunca vazam pro usuário</h4><p>Nenhuma rota retorna <code>$e-&gt;getMessage()</code> direto na tela; o erro real vai para <code>Log::error()</code> com contexto, e o usuário recebe uma mensagem genérica.</p></div>
+        <div class="card"><h4>Exclusão de foto limpa o storage</h4><p>Excluir um Funcionário ou uma Peça com foto remove também o arquivo físico do disco, evitando arquivos órfãos.</p></div>
       </div>
     </section>
 
@@ -887,27 +1123,37 @@ m131 22 c11 -28 18 -55 15 -60 -8 -14 -84 -11 -84 4 0 19 33 107 41 107 3 0
     <section class="section" id="estrutura">
       <p class="kicker">04 &middot; Engenharia</p>
       <h2>Estrutura de pastas</h2>
-      <p class="section-lede">Organização padrão do Laravel, sem camadas extras de abstração (sem Services/Repositories) — no tamanho atual do projeto, Controllers finos + Models com regra de negócio pontual (como <code>Ordem::recalcularValorRestante()</code>) já são suficientes.</p>
+      <p class="section-lede">Organização padrão do Laravel, sem camadas extras de abstração (sem Services/Repositories) — no tamanho atual do projeto, Controllers finos + Models com regra de negócio pontual (como <code>Trabalho::recalcularValorRestante()</code>) já são suficientes. Regras compartilhadas entre Form Requests viram trait (<code>Concerns/ValidaPecasDoTrabalho</code>), e a paleta do Kanban mora em <code>config/kanban.php</code> — nenhum dos dois solto dentro de um Controller.</p>
 
       <div class="tree">app/
-├── <span class="f">Http/Controllers/</span>   <span class="c"># 7 controllers: Auth, Client, Dashboard, Funcionario, Ordem, Pagamento, TipoServico</span>
+├── <span class="f">Http/Controllers/</span>   <span class="c"># 14: Agenda, Auth, Busca, Client, ConfiguracaoAtelie, Dashboard,</span>
+│                             <span class="c"># Funcionario, MedidaCliente, Pagamento, Perfil, Recebimento,</span>
+│                             <span class="c"># TipoPeca, TipoServico, Trabalho</span>
 ├── <span class="f">Http/Requests/</span>      <span class="c"># 1 Form Request por ação de escrita (Store*/Update*)</span>
-├── <span class="f">Models/</span>             <span class="c"># Client, User, Ordem, ItemServico, Pagamento, TipoServico</span>
-└── <span class="f">Policies/</span>           <span class="c"># ClientPolicy, UserPolicy, OrdemPolicy
+│   └── <span class="f">Concerns/</span>        <span class="c"># ValidaPecasDoTrabalho (regras compartilhadas Store/UpdateTrabalho)</span>
+├── <span class="f">Models/</span>             <span class="c"># Client, User, MedidaCliente, Trabalho, Peca, Servico, Pagamento,</span>
+│                             <span class="c"># FotoPeca, TipoPeca, TipoServico, Configuracao</span>
+└── <span class="f">Policies/</span>           <span class="c"># ClientPolicy, UserPolicy, TrabalhoPolicy
+
+</span>config/kanban.php             <span class="c"># paleta/ordem das colunas do quadro Kanban
 
 </span>resources/
-├── <span class="f">views/</span>              <span class="c"># Blade, uma pasta por entidade + layout/ compartilhado</span>
+├── <span class="f">views/</span>              <span class="c"># Blade: agenda, auth, clientes, dashboard, funcionarios,</span>
+│                             <span class="c"># recebimentos, trabalhos + layout/ compartilhado</span>
 ├── <span class="f">css/</span>                <span class="c"># app.css (tokens Tailwind) + kanban.css</span
 >└── <span class="f">js/</span>
-    ├── <span class="f">app.js</span>          <span class="c"># entry global (bootstrap, confirm-delete, photo-preview)</span>
-    └── <span class="f">pages/</span>          <span class="c"># JS específico por tela pesada (kanban-drag, ordem-cadastrar/editar)
+    ├── <span class="f">app.js</span>          <span class="c"># entry global (bootstrap, confirm-delete, photo-preview,</span>
+    │                         <span class="c"># disable-submit-on-send)</span>
+    ├── <span class="f">wizard-peca-shared.js</span> <span class="c"># lógica comum ao wizard de cadastrar/editar Trabalho</span>
+    └── <span class="f">pages/</span>          <span class="c"># JS específico por tela pesada (kanban-drag, login,</span>
+                                <span class="c"># cliente-detalhes, trabalho-cadastrar/editar)
 
 </span>database/
 ├── <span class="f">migrations/</span>
 └── <span class="f">seeders/</span>            <span class="c"># dados fake via Faker, sem dump de produção versionado
 
 </span>routes/web.php               <span class="c"># todas as rotas, agrupadas por prefixo + middleware de Policy</span>
-tests/Feature/                <span class="c"># 54 testes, um arquivo por módulo</span></div>
+tests/Feature/                <span class="c"># 127 testes (311 assertions), um arquivo por módulo</span></div>
     </section>
 
     <!-- ============ DECISÕES TÉCNICAS ============ -->
@@ -919,19 +1165,27 @@ tests/Feature/                <span class="c"># 54 testes, um arquivo por módul
       <div class="cards">
         <div class="card">
           <h4><span class="label">Autorização</span></h4>
-          <p><strong>Policies em vez de Gates genéricos.</strong> Um Gate solto (<code>gerenciar-clientes</code>, <code>gerenciar-ordens</code>...) não escala e é fácil esquecer de atualizar. Uma Policy por model garante que <code>@can('update', $cliente)</code> sempre aponta pra regra certa, com autocomplete e checagem de tipo.</p>
+          <p><strong>Policies em vez de Gates genéricos.</strong> Um Gate solto (<code>gerenciar-clientes</code>, <code>gerenciar-trabalhos</code>...) não escala e é fácil esquecer de atualizar. Uma Policy por model garante que <code>@can('update', $cliente)</code> sempre aponta pra regra certa, com autocomplete e checagem de tipo. A ação de reabrir um Trabalho é uma policy method própria (<code>reabrir</code>), separada de <code>update</code>, porque a regra é mais restrita (só Administrador).</p>
         </div>
         <div class="card">
           <h4><span class="label">Integridade de dados</span></h4>
-          <p><strong>Valor total sempre recalculado no servidor.</strong> Nunca confiar num total vindo do cliente — ele é só pra exibição/UX. O valor que entra no banco é sempre a soma real dos itens, calculada de novo no Controller.</p>
+          <p><strong>Valor total sempre recalculado no servidor.</strong> Nunca confiar num total vindo do cliente — ele é só pra exibição/UX. O valor que entra no banco é sempre a soma real dos serviços das peças, calculada de novo no Controller dentro de uma transação.</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">Catálogo por slug, não FK</span></h4>
+          <p><strong><code>tipo_peca</code> é string validada, não chave estrangeira.</strong> Precisa continuar comparável por igualdade simples pro caso especial "outro" (descrição livre) e pra localizar o arquivo de ilustração — uma FK obrigaria uma junção só pra isso. A validação <code>exists:tipos_peca,slug</code> no Form Request já cobre a integridade na prática.</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">Teto do sinal de adiantamento</span></h4>
+          <p><strong>Validado no <code>withValidator()</code> do Form Request, não no banco.</strong> O teto depende da soma dos serviços do próprio payload que está sendo submetido — não dá pra expressar como regra de coluna; fica junto das outras regras de peças/serviços, na trait compartilhada entre Store/UpdateTrabalhoRequest.</p>
         </div>
         <div class="card">
           <h4><span class="label">Histórico</span></h4>
-          <p><strong>Soft delete em vez de exclusão física.</strong> Excluir um cliente ou funcionário não pode quebrar o histórico de Ordens de Serviço já vinculadas a ele — o registro só some da listagem, não do banco.</p>
+          <p><strong>Soft delete em vez de exclusão física.</strong> Excluir um cliente ou funcionário não pode quebrar o histórico de Trabalhos já vinculados a ele — o registro só some da listagem, não do banco.</p>
         </div>
         <div class="card">
           <h4><span class="label">Frontend</span></h4>
-          <p><strong>Sem framework de JS.</strong> A aplicação é majoritariamente CRUD com Blade; introduzir React/Vue adicionaria uma camada de build e estado sem necessidade real. JS vira só onde melhora a experiência (Kanban, preview de foto).</p>
+          <p><strong>Sem framework de JS.</strong> A aplicação é majoritariamente CRUD com Blade; introduzir React/Vue adicionaria uma camada de build e estado sem necessidade real. JS vira só onde melhora a experiência (Kanban, preview de foto, cálculo ao vivo no wizard).</p>
         </div>
         <div class="card">
           <h4><span class="label">Kanban</span></h4>
@@ -939,15 +1193,19 @@ tests/Feature/                <span class="c"># 54 testes, um arquivo por módul
         </div>
         <div class="card">
           <h4><span class="label">Identidade visual</span></h4>
-          <p><strong>Tokens de cor customizados no Tailwind</strong> (<code>primary</code>, <code>secondary</code>, <code>surface</code>...) em vez da paleta padrão — mantém a cor de marca consistente em todas as telas sem repetir valores hex soltos pelo código.</p>
+          <p><strong>Tokens de cor customizados no Tailwind</strong> (paleta Ateliah, <code>rounded-xl</code>, <code>shadow-soft</code>...) em vez da paleta padrão — mantém a identidade consistente em todas as telas sem repetir valores hex soltos pelo código.</p>
         </div>
         <div class="card">
           <h4><span class="label">Build</span></h4>
-          <p><strong>Um entry point de JS por tela pesada</strong> (<code>ordem-cadastrar.js</code>, <code>ordem-editar.js</code>, <code>kanban-drag.js</code>) em vez de um bundle único — cada tela carrega só o JS que realmente usa.</p>
+          <p><strong>Um entry point de JS por tela pesada</strong> (<code>trabalho-cadastrar.js</code>, <code>trabalho-editar.js</code>, <code>kanban-drag.js</code>) em vez de um bundle único — cada tela carrega só o JS que realmente usa. A lógica comum entre cadastrar/editar Trabalho (preview de foto, cálculo de total) fica num módulo compartilhado, <code>wizard-peca-shared.js</code>.</p>
         </div>
         <div class="card">
           <h4><span class="label">Numeração</span></h4>
-          <p><strong>Número da OS gerado por prefixo ano/mês + sequencial</strong>, considerando registros soft-deletados na contagem — evita colidir um número já usado por uma OS "excluída" mas ainda presente no banco.</p>
+          <p><strong>Número do Trabalho gerado por prefixo ano/mês + sequencial</strong>, considerando registros soft-deletados na contagem — evita colidir um número já usado por um Trabalho "excluído" mas ainda presente no banco.</p>
+        </div>
+        <div class="card">
+          <h4><span class="label">Mensagens de erro</span></h4>
+          <p><strong>Exceção nunca vira texto na tela.</strong> Todo <code>catch</code> de operação de escrita loga o erro real com <code>Log::error()</code> (incluindo stack trace e id do registro) e devolve uma mensagem genérica ao usuário — evita vazar detalhe de implementação e mantém a mensagem compreensível.</p>
         </div>
       </div>
     </section>
@@ -959,9 +1217,10 @@ tests/Feature/                <span class="c"># 54 testes, um arquivo por módul
       <p class="section-lede">Testes de feature (ponta a ponta via HTTP simulado), não testes unitários isolados — cada um exercita rota, autorização, validação e persistência juntos, mais perto do que realmente vai quebrar em produção.</p>
 
       <div class="cards">
-        <div class="card"><h4>54 testes de feature</h4><p>Cobrindo autenticação, CRUD de cada entidade, transições de status da OS, pagamentos e regras de autorização por perfil.</p></div>
-        <div class="card"><h4>Laravel Pint</h4><p>Estilo de código verificado em CI local (<code>pint --test</code>) antes de qualquer entrega — formatação nunca é discutida em revisão.</p></div>
-        <div class="card"><h4>Verificação visual manual</h4><p>Fluxos de UI (drag-and-drop, preview de foto, confirmação de exclusão) testados ao vivo com navegador real, não só por asserção de HTTP 200.</p></div>
+        <div class="card"><h4>127 testes de feature (311 assertions)</h4><p>Um arquivo por módulo — Agenda, Auth, Busca, Client, ConfiguracaoAtelie, Dashboard, Funcionario, MedidaCliente, Pagamento, Peca, Perfil, Recebimento, TipoPeca, TipoServico, Trabalho — cobrindo autenticação, CRUD, transições de status, pagamentos e regras de autorização por perfil.</p></div>
+        <div class="card"><h4>Regressão de bugs reais</h4><p>Bugs encontrados em auditoria viraram teste antes de virar correção — ex: crash ao trocar a foto de um funcionário já com foto, fotos de peça órfãs no storage após excluir o Trabalho.</p></div>
+        <div class="card"><h4>Laravel Pint</h4><p>Estilo de código verificado (<code>pint --test</code>) antes de qualquer entrega — formatação nunca é discutida em revisão.</p></div>
+        <div class="card"><h4>Verificação visual manual</h4><p>Fluxos de UI (drag-and-drop, preview de foto, confirmação de exclusão, estilos computados de formulário) testados ao vivo com navegador real, não só por asserção de HTTP 200.</p></div>
       </div>
     </section>
   </main>

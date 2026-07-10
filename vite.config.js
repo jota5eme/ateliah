@@ -14,6 +14,8 @@ export default defineConfig({
                 'resources/js/pages/trabalho-cadastrar.js',
                 'resources/js/pages/trabalho-editar.js',
                 'resources/js/pages/kanban-drag.js',
+                'resources/js/pages/cliente-detalhes.js',
+                'resources/js/pages/login.js',
             ],
             refresh: true,
         }),

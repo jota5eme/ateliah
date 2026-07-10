@@ -2,10 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidaPecasDoTrabalho;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateTrabalhoRequest extends FormRequest
 {
+    use ValidaPecasDoTrabalho;
+
     public function authorize(): bool
     {
         return true;
@@ -13,7 +18,7 @@ class UpdateTrabalhoRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return array_merge($this->regrasPecasEServicos(), [
             'client_id' => 'required|exists:clients,id',
             'data_abertura' => 'required|date',
             'data_entrega_prevista' => 'required|date|after_or_equal:data_abertura',
@@ -21,22 +26,22 @@ class UpdateTrabalhoRequest extends FormRequest
             'status' => 'required|in:recebido,em_producao,pronto,entregue,cancelada',
             'funcionario_id' => 'required|exists:users,id',
             'sinal_adiantamento' => 'nullable|numeric|min:0',
-            'forma_pagamento' => 'nullable|string',
+            'forma_pagamento' => ['nullable', Rule::in(['dinheiro', 'cartao_debito', 'cartao_credito', 'pix', 'transferencia', 'nao_aplicavel'])],
             'observacoes' => 'nullable|string',
 
-            'pecas' => 'required|array|min:1',
+            // Além da Store: identifica o que já existe pra diferenciar
+            // criação de atualização em sincronizarPecas().
             'pecas.*.id' => 'nullable|exists:pecas,id',
-            'pecas.*.tipo_peca' => 'required|in:vestido,calca,blusa,jaqueta,terno,saia,camisa,casaco,bermuda,moletom,outro',
-            'pecas.*.descricao_outro_peca' => 'nullable|required_if:pecas.*.tipo_peca,outro|string',
-            'pecas.*.observacoes' => 'nullable|string',
-            'pecas.*.fotos' => 'nullable|array|max:4',
-            'pecas.*.fotos.*' => 'nullable|image|max:4096',
-
-            'pecas.*.servicos' => 'required|array|min:1',
             'pecas.*.servicos.*.id' => 'nullable|exists:servicos,id',
-            'pecas.*.servicos.*.tipo_servico_id' => 'nullable|exists:tipos_servico,id',
-            'pecas.*.servicos.*.valor' => 'required|numeric|min:0',
-            'pecas.*.servicos.*.medidas' => 'nullable|string',
-        ];
+        ]);
+    }
+
+    /**
+     * Mesma proteção de StoreTrabalhoRequest: sinal não pode passar do
+     * valor total calculado a partir do próprio payload de peças/serviços.
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(fn (Validator $validator) => $this->validarTetoDoSinal($validator));
     }
 }

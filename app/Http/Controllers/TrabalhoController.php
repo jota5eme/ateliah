@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreTrabalhoRequest;
 use App\Http\Requests\UpdateTrabalhoRequest;
 use App\Models\Client;
+use App\Models\Configuracao;
+use App\Models\Peca;
+use App\Models\TipoPeca;
 use App\Models\TipoServico;
 use App\Models\Trabalho;
 use App\Models\User;
@@ -13,33 +16,27 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class TrabalhoController extends Controller
 {
-    /**
-     * Quantos dias a coluna "Entregues" do Kanban mostra. Sem esse corte, o
-     * board carrega e renderiza todo trabalho já entregue desde o início do
-     * ateliê — nenhuma ferramenta de Kanban de verdade deixa a coluna
-     * "Concluído" crescer pra sempre no board ativo. Trabalhos entregues há
-     * mais tempo continuam intactos no banco, só saem do quadro.
-     */
-    private const DIAS_HISTORICO_ENTREGUES = 60;
-
     public function index(Request $request)
     {
-        $statusColunas = [
-            'recebido' => ['titulo' => 'Recebidos', 'cor_borda' => '#3B82F6', 'cor_fundo_count' => 'bg-blue-500', 'icone' => 'fas fa-inbox'],
-            'em_producao' => ['titulo' => 'Em Produção', 'cor_borda' => '#F59E0B', 'cor_fundo_count' => 'bg-amber-500', 'icone' => 'fas fa-scissors'],
-            'pronto' => ['titulo' => 'Prontos', 'cor_borda' => '#10B981', 'cor_fundo_count' => 'bg-emerald-500', 'icone' => 'fas fa-check-circle'],
-            'entregue' => ['titulo' => 'Entregues', 'cor_borda' => '#6B7280', 'cor_fundo_count' => 'bg-gray-500', 'icone' => 'fas fa-handshake'],
-        ];
+        $statusColunas = config('kanban.status_colunas');
 
-        $queryTrabalhos = Trabalho::with(['client', 'funcionario', 'pecas'])
+        // Quantos dias a coluna "Entregues" mostra (configurável em Configurações).
+        // Sem esse corte, o board carrega e renderiza todo trabalho já entregue
+        // desde o início do ateliê — trabalhos mais antigos continuam intactos
+        // no banco, só saem do quadro.
+        $diasHistoricoEntregues = Configuracao::atual()->dias_historico_entregues;
+
+        $queryTrabalhos = Trabalho::with(['client', 'funcionario', 'pecas.tipoPeca'])
             ->whereIn('status', array_keys($statusColunas))
-            ->where(function ($query) {
+            ->where(function ($query) use ($diasHistoricoEntregues) {
                 $query->where('status', '!=', 'entregue')
-                    ->orWhere('data_finalizacao', '>=', now()->subDays(self::DIAS_HISTORICO_ENTREGUES));
+                    ->orWhere('data_finalizacao', '>=', now()->subDays($diasHistoricoEntregues));
             })
             ->orderBy('data_entrega_prevista', 'asc')
             ->orderBy('id', 'asc');
@@ -80,10 +77,21 @@ class TrabalhoController extends Controller
 
     public function cadastrarTrabalho()
     {
-        $clientes = Client::orderBy('created_at', 'desc')->get();
+        $clientes = Client::where('ativo', true)->orderBy('created_at', 'desc')->get();
         $tiposServico = TipoServico::where('ativo', true)->orderBy('nome')->get();
+        $tiposPeca = $this->ordenarTiposPeca(TipoPeca::where('ativo', true)->orderBy('nome')->get());
 
-        return view('trabalhos.cadastrar_trabalho', compact('clientes', 'tiposServico'));
+        return view('trabalhos.cadastrar_trabalho', compact('clientes', 'tiposServico', 'tiposPeca'));
+    }
+
+    /**
+     * "Outro" sempre por último na grade de tiles, independente da ordem
+     * alfabética — é o "nenhuma das opções acima", faz sentido visualmente
+     * vir depois dos tipos ilustrados.
+     */
+    private function ordenarTiposPeca($tiposPeca)
+    {
+        return $tiposPeca->sortBy(fn ($tipo) => $tipo->slug === 'outro' ? 1 : 0)->values();
     }
 
     public function store(StoreTrabalhoRequest $request)
@@ -120,25 +128,27 @@ class TrabalhoController extends Controller
                 ->with('success', 'Trabalho criado com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Erro ao criar trabalho: '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
 
             return back()
                 ->withInput()
-                ->with('error', 'Erro ao criar trabalho: '.$e->getMessage());
+                ->with('error', 'Erro ao criar trabalho. Tente novamente.');
         }
     }
 
     public function show(Trabalho $trabalho)
     {
-        $trabalho->load(['client', 'funcionario', 'pecas.servicos.tipoServico', 'pecas.fotos', 'pagamentos']);
+        $trabalho->load(['client', 'funcionario', 'pecas.tipoPeca', 'pecas.servicos.tipoServico', 'pecas.fotos', 'pagamentos']);
 
         return view('trabalhos.show', compact('trabalho'));
     }
 
     public function gerarPdf(Trabalho $trabalho)
     {
-        $trabalho->load(['client', 'funcionario', 'pecas.servicos.tipoServico', 'pagamentos']);
+        $trabalho->load(['client', 'funcionario', 'pecas.tipoPeca', 'pecas.servicos.tipoServico', 'pagamentos']);
+        $atelie = Configuracao::atual();
 
-        return Pdf::loadView('trabalhos.pdf', compact('trabalho'))
+        return Pdf::loadView('trabalhos.pdf', compact('trabalho', 'atelie'))
             ->stream("Trabalho-{$trabalho->numero_trabalho}.pdf");
     }
 
@@ -148,9 +158,8 @@ class TrabalhoController extends Controller
             DB::beginTransaction();
 
             foreach ($trabalho->pecas as $peca) {
-                $peca->servicos()->delete();
+                $this->excluirPeca($peca);
             }
-            $trabalho->pecas()->delete();
 
             $trabalho->delete();
 
@@ -159,9 +168,28 @@ class TrabalhoController extends Controller
             return redirect()->route('trabalhos.index')->with('success', 'Trabalho excluído com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Erro ao excluir trabalho: '.$e->getMessage(), ['trabalho_id' => $trabalho->id, 'trace' => $e->getTraceAsString()]);
 
-            return back()->with('error', 'Erro ao excluir trabalho: '.$e->getMessage());
+            return back()->with('error', 'Erro ao excluir trabalho. Tente novamente.');
         }
+    }
+
+    /**
+     * Apaga uma peça por completo: fotos (arquivo físico + registro),
+     * serviços e a peça em si. Único ponto que sabe fazer essa exclusão —
+     * usado tanto ao excluir o Trabalho inteiro quanto ao remover uma peça
+     * específica na edição (sincronizarPecas), pra não deixar fotos órfãs
+     * no storage em nenhum dos dois fluxos.
+     */
+    private function excluirPeca(Peca $peca): void
+    {
+        foreach ($peca->fotos as $foto) {
+            Storage::disk('public')->delete($foto->path);
+            $foto->delete();
+        }
+
+        $peca->servicos()->delete();
+        $peca->delete();
     }
 
     public function editar(Trabalho $trabalho)
@@ -174,7 +202,12 @@ class TrabalhoController extends Controller
 
         $trabalho->load(['pecas.servicos', 'pecas.fotos']);
 
-        $clientes = Client::orderBy('name')->get();
+        // Inclui o cliente atual mesmo se foi inativado depois, senão ele
+        // desaparece do select e a edição fica sem cliente selecionado.
+        $clientes = Client::where('ativo', true)
+            ->orWhere('id', $trabalho->client_id)
+            ->orderBy('name')
+            ->get();
         $funcionarios = User::orderBy('name')->get();
 
         // Inclui tipos inativos que já estejam em uso neste trabalho, senão o
@@ -185,11 +218,20 @@ class TrabalhoController extends Controller
             ->orderBy('nome')
             ->get();
 
+        $tipoPecaSlugsUsados = $trabalho->pecas->pluck('tipo_peca');
+        $tiposPeca = $this->ordenarTiposPeca(
+            TipoPeca::where('ativo', true)
+                ->orWhereIn('slug', $tipoPecaSlugsUsados)
+                ->orderBy('nome')
+                ->get()
+        );
+
         return view('trabalhos.editar_trabalho', [
             'trabalho' => $trabalho,
             'clientes' => $clientes,
             'funcionarios' => $funcionarios,
             'tiposServico' => $tiposServico,
+            'tiposPeca' => $tiposPeca,
         ]);
     }
 
@@ -229,10 +271,11 @@ class TrabalhoController extends Controller
                 ->with('success', 'Trabalho atualizado com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Erro ao atualizar trabalho: '.$e->getMessage(), ['trabalho_id' => $trabalho->id, 'trace' => $e->getTraceAsString()]);
 
             return back()
                 ->withInput()
-                ->with('error', 'Erro ao atualizar trabalho: '.$e->getMessage());
+                ->with('error', 'Erro ao atualizar trabalho. Tente novamente.');
         }
     }
 
@@ -294,8 +337,7 @@ class TrabalhoController extends Controller
 
         $pecasParaRemover = $trabalho->pecas()->whereNotIn('id', $pecasRecebidasIds)->get();
         foreach ($pecasParaRemover as $peca) {
-            $peca->servicos()->delete();
-            $peca->delete();
+            $this->excluirPeca($peca);
         }
     }
 

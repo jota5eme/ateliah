@@ -75,6 +75,21 @@ class PagamentoTest extends TestCase
         $this->assertEquals(100, $trabalho->fresh()->valor_restante);
     }
 
+    public function test_creating_a_pagamento_outside_the_controller_still_updates_valor_restante(): void
+    {
+        // Regressão: só PagamentoController::store() lembrava de chamar
+        // recalcularValorRestante(). Um Pagamento criado por qualquer outro
+        // caminho (factory, seeder, tinker, importação futura) deixava
+        // valor_restante desatualizado sem nenhum aviso — encontrado de
+        // verdade em dado de dev. Agora o recálculo é automático via model
+        // event no Pagamento, independente de quem cria a linha.
+        $trabalho = Trabalho::factory()->create(['valor_total' => 100, 'sinal_adiantamento' => 0, 'valor_restante' => 100]);
+
+        Pagamento::factory()->create(['trabalho_id' => $trabalho->id, 'valor' => 30]);
+
+        $this->assertEquals(70, $trabalho->fresh()->valor_restante);
+    }
+
     public function test_pagamentos_appear_on_trabalho_show_page(): void
     {
         $user = $this->funcionario();

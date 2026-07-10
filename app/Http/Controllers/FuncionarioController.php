@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class FuncionarioController extends Controller
 {
@@ -31,7 +32,7 @@ class FuncionarioController extends Controller
         return view('funcionarios.index', compact('funcionarios'));
     }
 
-    public function FuncionariosExibirCadastrar()
+    public function exibirCadastrarFuncionarios()
     {
         return view('funcionarios.cadastrar_funcionarios');
     }
@@ -66,7 +67,7 @@ class FuncionarioController extends Controller
                 'funcionario_data' => $funcionario->toArray(),
             ]);
 
-            return back()->with('error', 'Erro ao salvar: '.$e->getMessage())->withInput();
+            return back()->with('error', 'Erro ao salvar funcionário. Tente novamente.')->withInput();
         }
 
         return redirect()->route('funcionarios.index')->with('success', 'Funcionário cadastrado com sucesso!')->with('user', $funcionario);
@@ -88,17 +89,27 @@ class FuncionarioController extends Controller
 
     public function update(UpdateFuncionarioRequest $request, User $funcionario)
     {
-        // Atualiza os dados do funcionário. Senha fica de fora do fill em massa:
-        // campo vazio significa "manter a senha atual", não "trocar por vazio".
-        $funcionario->fill($request->except('password'));
+        // Guarda o path da foto atual ANTES de qualquer fill/atribuição — se
+        // ler depois do fill(), 'photo' já teria sido sobrescrito pelo
+        // UploadedFile bruto (fill($request->except(...)) inclui arquivos),
+        // e Storage::delete() quebraria tentando converter o objeto pra string.
+        $fotoAntiga = $funcionario->photo;
+
+        // Atualiza os dados do funcionário. Senha e foto ficam de fora do
+        // fill em massa: senha vazia significa "manter a atual", e foto é
+        // tratada à parte logo abaixo (é um arquivo, não um valor de coluna).
+        $funcionario->fill($request->except('password', 'photo'));
 
         if ($request->filled('password')) {
             $funcionario->password = $request->password;
         }
 
-        // Atualiza a foto se uma nova for enviada
+        // Atualiza a foto se uma nova for enviada, apagando a antiga do storage
         if ($request->hasFile('photo')) {
             $funcionario->photo = $request->file('photo')->store('photos', 'public');
+            if ($fotoAntiga) {
+                Storage::disk('public')->delete($fotoAntiga);
+            }
         }
 
         // Salva as alterações

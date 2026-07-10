@@ -13,13 +13,6 @@
         'transferencia' => 'Transferência Bancária',
         'nao_aplicavel' => 'Não Aplicável',
     ];
-    $formaPagamentoIcones = [
-        'dinheiro' => 'fa-money-bill-wave',
-        'cartao_debito' => 'fa-credit-card',
-        'cartao_credito' => 'fa-credit-card',
-        'pix' => 'fa-bolt',
-        'transferencia' => 'fa-building-columns',
-    ];
     $corFormaPagamento = [
         'pix' => '#2a78d6',
         'dinheiro' => '#1baf7a',
@@ -27,7 +20,10 @@
         'cartao_credito' => '#4a3aa7',
         'transferencia' => '#eb6834',
     ];
-    $statusLabels = ['recebido' => 'Recebido', 'a_receber' => 'À receber', 'atrasado' => 'Atrasado'];
+    // "atrasado" mede entrega vencida com saldo em aberto, não uma data de
+    // cobrança vencida (o app ainda não tem esse conceito) — por isso o
+    // rótulo é explícito sobre o que está atrasado.
+    $statusLabels = ['recebido' => 'Recebido', 'a_receber' => 'À receber', 'atrasado' => 'Entrega atrasada'];
     $statusCores = [
         'recebido' => 'bg-success/10 text-success',
         'a_receber' => 'bg-sky-100 text-sky-700',
@@ -40,45 +36,25 @@
 
         {{-- 4 cards de estatística --}}
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div class="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-success/10 text-success flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-dollar-sign"></i>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500">Total recebido</p>
-                    <p class="text-xl font-bold text-success">R$ {{ number_format($recebidoNoMes, 2, ',', '.') }}</p>
-                    <p class="text-[11px] text-gray-400">Este mês</p>
-                </div>
+            <div class="bg-white border border-border rounded-2xl p-5">
+                <p class="text-xs text-gray-500">Total recebido</p>
+                <p class="text-xl font-bold text-success">R$ {{ number_format($recebidoNoMes, 2, ',', '.') }}</p>
+                <p class="text-[11px] text-gray-400">Este mês</p>
             </div>
-            <div class="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-credit-card"></i>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500">À receber</p>
-                    <p class="text-xl font-bold text-sky-700">R$ {{ number_format($aReceberNoMes, 2, ',', '.') }}</p>
-                    <p class="text-[11px] text-gray-400">Este mês</p>
-                </div>
+            <div class="bg-white border border-border rounded-2xl p-5">
+                <p class="text-xs text-gray-500">À receber</p>
+                <p class="text-xl font-bold text-sky-700">R$ {{ number_format($aReceberNoMes, 2, ',', '.') }}</p>
+                <p class="text-[11px] text-gray-400">Este mês</p>
             </div>
-            <div class="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-ateliah-100 text-primary flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-calendar-day"></i>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500">Recebido hoje</p>
-                    <p class="text-xl font-bold text-primary">R$ {{ number_format($recebidoHoje, 2, ',', '.') }}</p>
-                    <p class="text-[11px] text-gray-400">Hoje, {{ now()->format('d/m') }}</p>
-                </div>
+            <div class="bg-white border border-border rounded-2xl p-5">
+                <p class="text-xs text-gray-500">Recebido hoje</p>
+                <p class="text-xl font-bold text-primary">R$ {{ number_format($recebidoHoje, 2, ',', '.') }}</p>
+                <p class="text-[11px] text-gray-400">Hoje, {{ now()->format('d/m') }}</p>
             </div>
-            <div class="bg-white border border-border rounded-2xl p-5 flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-chart-column"></i>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500">Média mensal</p>
-                    <p class="text-xl font-bold text-orange-600">R$ {{ number_format($mediaMensal, 2, ',', '.') }}</p>
-                    <p class="text-[11px] text-gray-400">Últimos 3 meses</p>
-                </div>
+            <div class="bg-white border border-border rounded-2xl p-5">
+                <p class="text-xs text-gray-500">Média mensal</p>
+                <p class="text-xl font-bold text-orange-600">R$ {{ number_format($mediaMensal, 2, ',', '.') }}</p>
+                <p class="text-[11px] text-gray-400">Últimos 3 meses</p>
             </div>
         </section>
 
@@ -244,9 +220,6 @@
                                     R$ {{ number_format($recebimento['valor'], 2, ',', '.') }}
                                 </td>
                                 <td class="py-3 px-4 text-gray-600">
-                                    @if ($recebimento['forma_pagamento'])
-                                        <i class="fas {{ $formaPagamentoIcones[$recebimento['forma_pagamento']] ?? 'fa-circle-question' }} mr-1.5 text-gray-400"></i>
-                                    @endif
                                     {{ $formaPagamentoLabels[$recebimento['forma_pagamento']] ?? '---' }}
                                 </td>
                                 <td class="py-3 px-6 text-right">

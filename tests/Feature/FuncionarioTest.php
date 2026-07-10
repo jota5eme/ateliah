@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FuncionarioTest extends TestCase
@@ -143,11 +145,40 @@ class FuncionarioTest extends TestCase
         $this->assertFalse(Hash::check('senha-antiga', $funcionario->password));
     }
 
+    public function test_updating_a_funcionario_that_already_has_a_photo_does_not_crash(): void
+    {
+        // Regressão: update() fazia fill($request->except('password')) ANTES de
+        // ler a foto antiga — como 'photo' é fillable e o arquivo enviado entra
+        // no fill(), a leitura pegava o UploadedFile em vez do path salvo, e
+        // Storage::delete() quebrava tentando converter o objeto pra string.
+        Storage::fake('public');
+        $funcionario = User::factory()->create(['nivel_acesso' => 'funcionario', 'photo' => 'photos/antiga.jpg']);
+        Storage::disk('public')->put('photos/antiga.jpg', 'conteudo-fake');
+
+        $response = $this->actingAs($this->admin())->put("/funcionarios/{$funcionario->id}", [
+            'name' => $funcionario->name,
+            'usuario' => $funcionario->usuario,
+            'email' => $funcionario->email,
+            'cpf' => $funcionario->cpf,
+            'nivel_acesso' => 'funcionario',
+            'cargo' => 'atendente',
+            'departamento' => 'atendimento',
+            'photo' => UploadedFile::fake()->image('nova.jpg'),
+        ]);
+
+        $response->assertRedirect(route('funcionarios.index'));
+        $response->assertSessionDoesntHaveErrors();
+        $funcionario->refresh();
+        $this->assertNotEquals('photos/antiga.jpg', $funcionario->photo);
+        Storage::disk('public')->assertMissing('photos/antiga.jpg');
+        Storage::disk('public')->assertExists($funcionario->photo);
+    }
+
     public function test_deleting_a_funcionario_soft_deletes_it(): void
     {
         $funcionario = User::factory()->create();
 
-        $response = $this->actingAs($this->admin())->delete("/funcionarios/excluir_funcionario/{$funcionario->id}");
+        $response = $this->actingAs($this->admin())->delete("/funcionarios/{$funcionario->id}");
 
         $response->assertRedirect(route('funcionarios.index'));
         $this->assertSoftDeleted('users', ['id' => $funcionario->id]);

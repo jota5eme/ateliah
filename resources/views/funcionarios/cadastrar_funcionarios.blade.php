@@ -17,28 +17,28 @@
                     <div>
                         <label for="name" class="block text-sm font-medium text-gray-700">Nome Completo <span class="text-error">*</span></label>
                         <input type="text" id="name" name="name" value="{{ old('name') }}" required
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="cpf" class="block text-sm font-medium text-gray-700">CPF <span class="text-error">*</span></label>
                         <input type="text" id="cpf" name="cpf" value="{{ old('cpf') }}" required placeholder="000.000.000-00"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('cpf') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="data_nascimento" class="block text-sm font-medium text-gray-700">Data de Nascimento</label>
                         <input type="date" id="data_nascimento" name="data_nascimento" value="{{ old('data_nascimento') }}"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('data_nascimento') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="genero" class="block text-sm font-medium text-gray-700">Gênero</label>
                         <select id="genero" name="genero"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5 py-[11px]">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                             <option value="">Selecione...</option>
                             <option value="feminino" @selected(old('genero') == 'feminino')>Feminino</option>
                             <option value="masculino" @selected(old('genero') == 'masculino')>Masculino</option>
@@ -56,14 +56,14 @@
                     <div>
                         <label for="email" class="block text-sm font-medium text-gray-700">E-mail <span class="text-error">*</span></label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="funcionario@email.com"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('email') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="telefone" class="block text-sm font-medium text-gray-700">Telefone</label>
                         <input type="tel" id="telefone" name="telefone" value="{{ old('telefone') }}" placeholder="(00) 00000-0000"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('telefone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -71,19 +71,19 @@
                     <div class="md:col-span-3">
                         <label for="endereco" class="block text-sm font-medium text-gray-700">Endereço Completo</label>
                         <input type="text" id="endereco" name="endereco" value="{{ old('endereco') }}" placeholder="Rua, número, complemento, bairro"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('endereco') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="cidade" class="block text-sm font-medium text-gray-700">Cidade</label>
                         <input type="text" id="cidade" name="cidade" value="{{ old('cidade') }}"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('cidade') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="estado" class="block text-sm font-medium text-gray-700">Estado</label>
                         <select id="estado" name="estado"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5 py-[11px]">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                             <option value="">Selecione</option>
                             @foreach (['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'] as $uf)
                                 <option value="{{ $uf }}" @selected(old('estado') == $uf)>{{ $uf }}</option>
@@ -94,7 +94,7 @@
                     <div>
                         <label for="cep" class="block text-sm font-medium text-gray-700">CEP</label>
                         <input type="text" id="cep" name="cep" value="{{ old('cep') }}" placeholder="00000-000"
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('cep') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -107,7 +107,7 @@
                     <div>
                         <label for="cargo" class="block text-sm font-medium text-gray-700">Cargo <span class="text-error">*</span></label>
                         <select id="cargo" name="cargo" required
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5 py-[11px]">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                             <option value="">Selecione...</option>
                             <option value="costureiro" @selected(old('cargo') == 'costureiro')>Costureiro(a)</option>
                             <option value="atendente" @selected(old('cargo') == 'atendente')>Atendente</option>
@@ -119,7 +119,7 @@
                     <div>
                         <label for="departamento" class="block text-sm font-medium text-gray-700">Departamento <span class="text-error">*</span></label>
                         <select id="departamento" name="departamento" required
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5 py-[11px]">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                             <option value="">Selecione...</option>
                             <option value="producao" @selected(old('departamento') == 'producao')>Produção</option>
                             <option value="atendimento" @selected(old('departamento') == 'atendimento')>Atendimento</option>
@@ -130,17 +130,17 @@
                     <div>
                         <label for="data_admissao" class="block text-sm font-medium text-gray-700">Data de Admissão <span class="text-error">*</span></label>
                         <input type="date" id="data_admissao" name="data_admissao" value="{{ old('data_admissao') }}" required
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('data_admissao') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="salario" class="block text-sm font-medium text-gray-700">Salário (R$)</label>
-                        <div class="mt-1 relative rounded-lg shadow-sm">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span class="text-gray-500 sm:text-sm">R$</span>
+                        <div class="mt-1 relative">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <span class="text-gray-500 text-sm">R$</span>
                             </div>
                             <input type="text" id="salario" name="salario" value="{{ old('salario') }}" placeholder="0.00"
-                                class="pl-8 mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                                class="block w-full h-12 pl-10 pr-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         </div>
                         @error('salario') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
@@ -154,19 +154,19 @@
                     <div>
                         <label for="usuario" class="block text-sm font-medium text-gray-700">Usuário de Acesso <span class="text-error">*</span></label>
                         <input type="text" id="usuario" name="usuario" value="{{ old('usuario') }}" required
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('usuario') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="password" class="block text-sm font-medium text-gray-700">Senha <span class="text-error">*</span></label>
                         <input type="password" id="password" name="password" required
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                         @error('password') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="md:col-span-2">
                         <label for="nivel_acesso" class="block text-sm font-medium text-gray-700">Nível de Acesso <span class="text-error">*</span></label>
                         <select id="nivel_acesso" name="nivel_acesso" required
-                            class="mt-1 block w-full border-border rounded-lg shadow-sm focus:ring-primary focus:border-primary sm:text-sm p-2.5 py-[11px]">
+                            class="mt-1 block w-full h-12 px-4 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
                             <option value="">Selecione...</option>
                             <option value="administrador" @selected(old('nivel_acesso') == 'administrador')>Administrador</option>
                             <option value="gerente" @selected(old('nivel_acesso') == 'gerente')>Gerente</option>
@@ -185,7 +185,7 @@
                                     data-placeholder="{{ asset('img/user.png') }}"
                                     data-empty-text="Nenhum arquivo selecionado">
                                 <label for="photo"
-                                    class="px-4 py-2 border border-border rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 cursor-pointer">
+                                    class="px-4 py-2 border border-border rounded-xl shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 cursor-pointer">
                                     <i class="fas fa-upload mr-2"></i>Selecionar Foto
                                 </label>
                                 <span id="file-name" class="block mt-2 text-sm text-gray-600">Nenhum arquivo selecionado</span>

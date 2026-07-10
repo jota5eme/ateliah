@@ -51,15 +51,15 @@
         {{-- Abas --}}
         <div class="bg-white border border-border rounded-2xl shadow-soft overflow-hidden">
             <div class="flex border-b border-border px-2" role="tablist">
-                <button type="button" data-tab="dados" class="cliente-tab-btn active px-5 py-3 text-sm font-medium border-b-2 border-primary text-primary">Dados</button>
-                <button type="button" data-tab="medidas" class="cliente-tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">Medidas</button>
-                <button type="button" data-tab="historico" class="cliente-tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">Histórico</button>
-                <button type="button" data-tab="observacoes" class="cliente-tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">Observações</button>
+                <button type="button" role="tab" id="tab-dados" aria-controls="panel-dados" aria-selected="true" data-tab="dados" class="cliente-tab-btn active px-5 py-3 text-sm font-medium border-b-2 border-primary text-primary">Dados</button>
+                <button type="button" role="tab" id="tab-medidas" aria-controls="panel-medidas" aria-selected="false" data-tab="medidas" class="cliente-tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">Medidas</button>
+                <button type="button" role="tab" id="tab-historico" aria-controls="panel-historico" aria-selected="false" data-tab="historico" class="cliente-tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">Histórico</button>
+                <button type="button" role="tab" id="tab-observacoes" aria-controls="panel-observacoes" aria-selected="false" data-tab="observacoes" class="cliente-tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">Observações</button>
             </div>
 
             <div class="p-6">
                 {{-- Dados --}}
-                <div data-tab-panel="dados" class="cliente-tab-panel">
+                <div id="panel-dados" role="tabpanel" aria-labelledby="tab-dados" data-tab-panel="dados" class="cliente-tab-panel">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
                         <div>
                             <p class="text-gray-500">CPF</p>
@@ -86,7 +86,7 @@
                 </div>
 
                 {{-- Medidas --}}
-                <div data-tab-panel="medidas" class="cliente-tab-panel hidden">
+                <div id="panel-medidas" role="tabpanel" aria-labelledby="tab-medidas" data-tab-panel="medidas" class="cliente-tab-panel hidden">
                     <div class="space-y-2">
                         @forelse ($cliente->medidas as $medida)
                             <div class="flex items-center justify-between text-sm border-b border-border pb-2">
@@ -126,7 +126,7 @@
                 </div>
 
                 {{-- Histórico --}}
-                <div data-tab-panel="historico" class="cliente-tab-panel hidden">
+                <div id="panel-historico" role="tabpanel" aria-labelledby="tab-historico" data-tab-panel="historico" class="cliente-tab-panel hidden">
                     @php
                         $statusCores = [
                             'recebido' => 'bg-blue-100 text-blue-700',
@@ -181,7 +181,7 @@
                 </div>
 
                 {{-- Observações --}}
-                <div data-tab-panel="observacoes" class="cliente-tab-panel hidden">
+                <div id="panel-observacoes" role="tabpanel" aria-labelledby="tab-observacoes" data-tab-panel="observacoes" class="cliente-tab-panel hidden">
                     @if ($cliente->observacoes)
                         <p class="text-sm text-gray-800 whitespace-pre-line">{{ $cliente->observacoes }}</p>
                     @else
@@ -203,21 +203,8 @@
         </div>
     </div>
 
-    <script>
-        document.querySelectorAll('.cliente-tab-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.cliente-tab-btn').forEach(function (b) {
-                    b.classList.remove('active', 'border-primary', 'text-primary');
-                    b.classList.add('border-transparent', 'text-gray-500');
-                });
-                btn.classList.add('active', 'border-primary', 'text-primary');
-                btn.classList.remove('border-transparent', 'text-gray-500');
+@endsection
 
-                document.querySelectorAll('.cliente-tab-panel').forEach(function (panel) {
-                    panel.classList.toggle('hidden', panel.dataset.tabPanel !== btn.dataset.tab);
-                });
-            });
-        });
-    </script>
-
+@section('js')
+    @vite(['resources/js/pages/cliente-detalhes.js'])
 @endsection

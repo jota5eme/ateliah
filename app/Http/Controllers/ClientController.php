@@ -8,7 +8,7 @@ use App\Models\Client;
 
 class ClientController extends Controller
 {
-    public function ExibirCadastrarClientes()
+    public function exibirCadastrarClientes()
     {
         return view('clientes.cadastrar_clientes');
     }

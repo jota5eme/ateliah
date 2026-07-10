@@ -21,7 +21,8 @@
     <div class="flex min-h-screen">
         <!-- Sidebar fixa — ver prototipo/conceito.md, seção "2. Sidebar (menu)" -->
         <aside class="hidden md:flex flex-col w-64 h-screen sticky top-0 bg-primary p-5 flex-shrink-0 overflow-y-auto">
-            <h1 class="font-script text-4xl text-white px-2 mb-8">Ateliah</h1>
+            <img src="{{ asset('img/logo-ateliah-branco.png') }}?v={{ filemtime(public_path('img/logo-ateliah-branco.png')) }}"
+                alt="Ateliah" class="w-full px-2 mb-8">
 
             <nav class="flex-1 space-y-1">
                 <a href="{{ route('dashboard.index') }}"
@@ -110,12 +111,14 @@
                         @endif
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" class="w-11 h-11 flex items-center justify-center rounded-xl border border-border text-gray-500 hover:bg-gray-50" title="Buscar">
-                            <i class="fas fa-magnifying-glass"></i>
-                        </button>
-                        <button type="button" class="w-11 h-11 flex items-center justify-center rounded-xl border border-border text-gray-500 hover:bg-gray-50" title="Notificações">
-                            <i class="fas fa-bell"></i>
-                        </button>
+                        @if (request()->routeIs('dashboard.index'))
+                            <button type="button" id="busca-abrir-btn" class="w-11 h-11 flex items-center justify-center rounded-xl border border-border text-gray-500 hover:bg-gray-50" title="Buscar">
+                                <i class="fas fa-magnifying-glass"></i>
+                            </button>
+                            <button type="button" class="w-11 h-11 flex items-center justify-center rounded-xl border border-border text-gray-500 hover:bg-gray-50" title="Notificações">
+                                <i class="fas fa-bell"></i>
+                            </button>
+                        @endif
                         @yield('page-actions')
                     </div>
                 </header>
@@ -124,6 +127,24 @@
             </div>
         </main>
     </div>
+
+    {{-- Modal: Busca global (Clientes + Trabalhos) --}}
+    <div id="busca-modal" data-busca-url="{{ route('busca.index') }}" class="hidden fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-24">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg">
+            <div class="px-5 py-4 border-b border-border flex items-center gap-3">
+                <i class="fas fa-magnifying-glass text-gray-400"></i>
+                <input type="text" id="busca-input" placeholder="Buscar cliente ou trabalho..."
+                    class="flex-1 text-sm focus:outline-none" autocomplete="off">
+                <button type="button" id="busca-fechar-btn" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div id="busca-resultados" class="max-h-96 overflow-y-auto p-2">
+                <p class="text-sm text-gray-400 text-center py-8">Digite pelo menos 2 letras para buscar.</p>
+            </div>
+        </div>
+    </div>
+
     @yield('js') {{-- Se você precisar de JavaScript específico para alguma página --}}
 </body>
 

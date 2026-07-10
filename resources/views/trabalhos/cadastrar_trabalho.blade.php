@@ -29,7 +29,8 @@
                 <p class="text-sm font-medium text-gray-500">Novo trabalho</p>
                 <p id="wizard-step-label" class="text-xs text-primary font-semibold mt-0.5">Passo 1 de 4</p>
             </div>
-            <a href="{{ route('trabalhos.index') }}" class="text-sm text-gray-500 hover:text-gray-700">Cancelar</a>
+            <a href="{{ route('trabalhos.index') }}" class="text-sm text-gray-500 hover:text-gray-700"
+                data-confirm="Cancelar agora descarta tudo o que você preencheu neste Trabalho. Deseja mesmo sair?">Cancelar</a>
         </div>
         <div class="w-full h-1.5 bg-ateliah-100 rounded-full overflow-hidden -mt-4">
             <div id="wizard-progress-bar" class="h-full bg-primary rounded-full transition-all duration-300" style="width: 25%"></div>
@@ -189,16 +190,16 @@
             <div>
                 <label class="block text-xs font-medium text-gray-700 mb-2">Tipo de peça <span class="text-error">*</span></label>
                 <div class="peca-tipo-tiles grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-11 gap-2">
-                    @foreach (['vestido' => 'Vestido', 'calca' => 'Calça', 'blusa' => 'Blusa', 'jaqueta' => 'Jaqueta', 'terno' => 'Terno', 'saia' => 'Saia', 'camisa' => 'Camisa', 'casaco' => 'Casaco', 'bermuda' => 'Bermuda', 'moletom' => 'Moletom', 'outro' => 'Outro'] as $valor => $label)
+                    @foreach ($tiposPeca as $tipo)
                         <label class="cursor-pointer">
-                            <input type="radio" name="pecas[__P__][tipo_peca]" value="{{ $valor }}" class="peca-tipo sr-only peer" {{ $valor === 'vestido' ? 'checked' : '' }} required>
+                            <input type="radio" name="pecas[__P__][tipo_peca]" value="{{ $tipo->slug }}" class="peca-tipo sr-only peer" {{ $loop->first ? 'checked' : '' }} required>
                             <div class="flex flex-col items-center gap-1 py-3 rounded-xl border-2 border-border text-gray-500 peer-checked:border-primary peer-checked:bg-ateliah-50 peer-checked:text-primary transition">
-                                @if ($valor !== 'outro')
-                                    <img src="{{ asset('img/pecas/'.$valor.'.png') }}" alt="" class="h-7 object-contain">
+                                @if (file_exists(public_path('img/pecas/'.$tipo->slug.'.png')))
+                                    <img src="{{ asset('img/pecas/'.$tipo->slug.'.png') }}" alt="" class="h-12 object-contain">
                                 @else
                                     <i class="fas fa-ellipsis text-lg"></i>
                                 @endif
-                                <span class="text-[11px] font-medium">{{ $label }}</span>
+                                <span class="text-[11px] font-medium">{{ $tipo->nome }}</span>
                             </div>
                         </label>
                     @endforeach
@@ -243,24 +244,7 @@
         </div>
     </template>
 
-    {{-- Template: um serviço --}}
-    <template id="servico-template">
-        <div class="servico-linha grid grid-cols-1 sm:grid-cols-[2fr_1fr_2fr_auto] gap-2 items-center">
-            <select name="pecas[__P__][servicos][__S__][tipo_servico_id]" class="servico-tipo h-10 px-3 border border-border bg-white rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
-                <option value="">Tipo de serviço...</option>
-                @foreach ($tiposServico as $tipo)
-                    <option value="{{ $tipo->id }}">{{ $tipo->nome }}</option>
-                @endforeach
-            </select>
-            <input type="number" step="0.01" min="0" name="pecas[__P__][servicos][__S__][valor]" required placeholder="Valor (R$)"
-                class="servico-valor h-10 px-3 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
-            <input type="text" name="pecas[__P__][servicos][__S__][medidas]" placeholder="Medidas / detalhes"
-                class="h-10 px-3 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ateliah-500">
-            <button type="button" class="removeServicoBtn text-error hover:opacity-70" title="Remover serviço">
-                <i class="fas fa-trash-alt"></i>
-            </button>
-        </div>
-    </template>
+    @include('trabalhos._servico_template')
 @endsection
 
 @section('js')

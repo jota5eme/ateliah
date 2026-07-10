@@ -13,14 +13,30 @@
 
 @section('content')
     <div class="space-y-6">
-        <div class="relative max-w-sm">
+        <form action="{{ route('dashboard.clientes') }}" method="GET" class="relative max-w-sm">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <i class="fas fa-magnifying-glass text-gray-400 text-sm"></i>
             </div>
-            <input type="text"
+            <input type="text" name="search" value="{{ request('search') }}"
                 class="block w-full h-11 pl-10 pr-3 border border-border rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ateliah-500"
                 placeholder="Buscar cliente...">
-        </div>
+        </form>
+
+        @if ($clientes->isEmpty())
+            <div class="bg-white border border-border rounded-2xl p-12 text-center">
+                <i class="fas fa-users text-3xl text-gray-300"></i>
+                <p class="mt-3 text-sm text-gray-500">
+                    @if (request('search'))
+                        Nenhum cliente encontrado pra "{{ request('search') }}".
+                    @else
+                        Nenhum cliente cadastrado ainda.
+                    @endif
+                </p>
+                <a href="{{ route('clientes.cadastrar_clientes') }}" class="inline-flex items-center gap-2 mt-4 text-sm font-medium text-primary hover:text-primary-dark">
+                    <i class="fas fa-plus"></i> Cadastrar o primeiro cliente
+                </a>
+            </div>
+        @endif
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach ($clientes as $cliente)
@@ -77,7 +93,7 @@
                 a <span class="font-medium">{{ $clientes->lastItem() }}</span>
                 de <span class="font-medium">{{ $clientes->total() }}</span> resultados
             </p>
-            {{ $clientes->links() }}
+            {{ $clientes->appends(request()->query())->links() }}
         </div>
     </div>
 @endsection

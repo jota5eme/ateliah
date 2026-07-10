@@ -51,16 +51,16 @@
 
         <div class="grid grid-cols-1 md:grid-cols-7 min-h-[420px]">
             @foreach ($dias as $dia)
-                <div class="p-2 space-y-2 border-l first:border-l-0 border-border">
+                <div class="p-2 space-y-3 border-l first:border-l-0 border-border">
                     @foreach ($dia['eventos'] as $evento)
                         @php [$bg, $text] = $paletaCores[$evento['trabalho']->id % count($paletaCores)]; @endphp
                         <a href="{{ route('trabalhos.show', $evento['trabalho']->id) }}"
-                            class="block {{ $bg }} {{ $text }} rounded-xl p-3 hover:opacity-80 transition">
-                            <p class="text-xs font-semibold truncate">
+                            class="block {{ $bg }} {{ $text }} rounded-xl p-4 hover:opacity-80 transition">
+                            <p class="text-sm font-semibold truncate">
                                 {{ $evento['trabalho']->pecas->pluck('tipo_peca_label')->implode(', ') ?: 'Trabalho #'.$evento['trabalho']->numero_trabalho }}
                             </p>
-                            <p class="text-xs truncate opacity-80">{{ $evento['trabalho']->client->name ?? 'Cliente não informado' }}</p>
-                            <p class="text-[11px] font-medium mt-1">{{ $evento['tipo'] === 'Entrega' ? 'Entregar' : 'Prova' }}</p>
+                            <p class="text-xs truncate mt-0.5">{{ $evento['trabalho']->client->name ?? 'Cliente não informado' }}</p>
+                            <p class="text-xs font-medium mt-2">{{ $evento['tipo'] === 'Entrega' ? 'Entregar' : 'Prova' }}</p>
                         </a>
                     @endforeach
                 </div>

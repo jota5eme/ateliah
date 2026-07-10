@@ -1,33 +1,38 @@
 # Ateliah
 
-Sistema de gestão para ateliês/oficinas de costura: cadastro de clientes, funcionários e controle de Ordens de Serviço (OS) em um quadro estilo Kanban.
+Sistema de gestão para ateliês de costura: cadastro de clientes e funcionários, jornada completa da peça (Trabalho → Peça → Serviço) num quadro estilo Kanban, agenda de entregas, recebimentos e emissão de comprovante em PDF.
 
 ## Stack
 
 - **Backend:** Laravel 12 (PHP ^8.2)
-- **Frontend:** Blade + Tailwind CSS 4 (via Vite)
+- **Frontend:** Blade + Tailwind CSS 4 (via Vite) + JavaScript (ES modules, sem framework)
 - **Banco de dados:** MySQL/MariaDB
+- **Drag-and-drop:** SortableJS
 - **PDF:** barryvdh/laravel-dompdf
+- **Testes:** PHPUnit (Feature tests)
+- **Estilo de código:** Laravel Pint
 
 ## Funcionalidades
 
-- Login com controle de acesso por nível (`administrador`, `gerente`, `funcionario`) via Gates e Policies
-- Recuperação de senha ("esqueci minha senha")
-- CRUD de Clientes (ativar/inativar, exclusão, histórico de Ordens de Serviço por cliente)
-- CRUD de Funcionários
-- Ordens de Serviço: criação, edição, itens de serviço, quadro Kanban por status, busca e filtro por responsável, página de detalhes, emissão de PDF
-- Transições de status da OS (finalizar, cancelar) com registro de data
-- Pagamentos parciais por OS, com cálculo automático do valor restante
-- CRUD de Tipos de Serviço (em Configurações)
-- Dashboard com totais por status, clientes recentes, OS recentes e tipos de serviço mais realizados
+- Login com controle de acesso por nível (`administrador`, `gerente`, `funcionario`) via Gates e Policies, com recuperação de senha
+- CRUD de Clientes (ativar/inativar sem apagar histórico, medidas do cliente)
+- CRUD de Funcionários — restrito a Administrador
+- **Trabalhos**: cadastro com uma ou mais Peças, cada peça com seus Serviços e fotos, sinal de adiantamento, quadro Kanban por status (Recebido → Em Produção → Pronto → Entregue), cancelamento e reabertura (Administrador), geração de PDF
+- Catálogos de **Tipo de Peça** e **Tipo de Serviço** (Administrador/Gerente)
+- Dados do Ateliê configuráveis (nome, dias de histórico exibidos)
+- Meu Perfil — qualquer usuário logado edita nome/e-mail/senha/foto
+- Agenda com as datas de entrega derivadas automaticamente dos Trabalhos
+- Recebimentos: pagamentos parciais por Trabalho com cálculo automático do valor restante, gráficos de recebido
+- Busca global (Clientes + Trabalhos) pelo cabeçalho
+- Dashboard com indicadores do ateliê (trabalhos ativos, entregas próximas, recebido no mês)
 
-> Ver [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) para o que ainda está incompleto, [docs/ROADMAP.md](docs/ROADMAP.md) para o histórico de profissionalização do projeto (Camadas 1, 2 e 3 já concluídas), e [docs/UI_UX_AUDIT.md](docs/UI_UX_AUDIT.md) para a auditoria de consistência visual e o plano de padronização das telas.
+> Ver [docs/como-rodar.html](docs/como-rodar.html) para o guia completo de instalação em outra máquina (com ilustrações passo a passo), e [docs/ateliah-documentacao.html](docs/ateliah-documentacao.html) para a documentação técnica completa (arquitetura, modelo de domínio, diagramas de entidade-relacionamento/classes/casos de uso/sequência, requisitos e decisões técnicas).
 
 ## Como rodar localmente
 
 ### Pré-requisitos
 
-- PHP 8.2+ com extensões padrão do Laravel
+- PHP 8.2+ com as extensões padrão do Laravel
 - Composer
 - Node.js + npm
 - MySQL/MariaDB rodando (ex: via XAMPP)
@@ -61,6 +66,8 @@ php artisan serve
 
 Acesse em `http://127.0.0.1:8000/login`.
 
+> Guia detalhado, com screenshots reais de cada etapa: [docs/como-rodar.html](docs/como-rodar.html).
+
 ### Configuração do `.env` para banco local
 
 ```
@@ -81,20 +88,29 @@ O seeder (`database/seeders/AdminUserSeeder.php`) cria um usuário administrador
 
 > Troque essa senha em produção. Também é possível redefinir via `php artisan tinker` ou pelo fluxo "esqueci minha senha" na tela de login.
 
-### Backup histórico
+### Banco pronto (alternativa às migrations)
 
-`backupsql/ateliah.sql` é um dump antigo do banco (dados de exemplo realistas), mantido como referência histórica. **Não é necessário importá-lo** — `php artisan migrate --seed` já monta o schema completo e popula com dados fake via Faker.
+`backupsql/ateliah_setup.sql` é um dump com o schema completo já migrado + o usuário administrador (sem dados fictícios). Serve pra pular os passos 3-4 acima:
+
+```bash
+mysql -u root -e "CREATE DATABASE ateliah CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root ateliah < backupsql/ateliah_setup.sql
+```
 
 ## Estrutura de acesso
 
-- **Gate** (`app/Providers/AppServiceProvider.php`): `gerenciar-dashboard` — administrador, gerente. Não mapeia pra um Model específico (dashboard/configurações).
+- **Gate** (`app/Providers/AppServiceProvider.php`): `gerenciar-dashboard` — administrador, gerente. Não mapeia pra um Model específico (Dashboard, catálogos de Tipo de Peça/Serviço, Dados do Ateliê).
 - **Policies** (`app/Policies/`), auto-descobertas pelo Laravel:
 
 | Policy | Model | Quem acessa |
 |---|---|---|
 | `ClientPolicy` | `Client` | administrador, gerente, funcionario |
-| `UserPolicy` | `User` (funcionários) | administrador, gerente |
-| `OrdemPolicy` | `Ordem` | administrador, gerente, funcionario |
+| `UserPolicy` | `User` (funcionários) | administrador |
+| `TrabalhoPolicy` | `Trabalho` | administrador, gerente, funcionario — exceto `reabrir`, restrito a administrador |
+
+## Modelo de domínio
+
+Onze entidades. O `Trabalho` é o centro: liga um `Client`, um `User` responsável, uma ou mais `Peca` (cada uma com seus `Servico` e `FotoPeca`) e um histórico de `Pagamento`. `TipoPeca` e `TipoServico` são catálogos; `Configuracao` é um singleton com os dados do ateliê. Detalhes completos, com diagrama de entidade-relacionamento e diagrama de classes, em [docs/ateliah-documentacao.html](docs/ateliah-documentacao.html).
 
 ## Testes
 
@@ -102,7 +118,7 @@ O seeder (`database/seeders/AdminUserSeeder.php`) cria um usuário administrador
 php artisan test
 ```
 
-42 testes de feature cobrindo autenticação (incluindo recuperação de senha), CRUD de cliente/funcionário/tipo de serviço, e o ciclo de vida completo de uma Ordem de Serviço (criar, editar, mudar status, pagamentos, PDF, excluir).
+127 testes de feature (311 assertions), um arquivo por módulo — autenticação (incluindo recuperação de senha), CRUD de cliente/funcionário/medidas/tipos de peça/tipos de serviço, o ciclo de vida completo de um Trabalho (criar, editar, mudar status, reabrir, pagamentos, PDF, excluir), busca, dashboard, agenda e recebimentos.
 
 ## Qualidade de código
 
