@@ -190,3 +190,19 @@ Route::get('/rodar-meus-fakes', function() {
         return "<pre style='background:#f8d7da; color:#721c24; padding:15px; border-radius:5px;'>❌ ERRO: " . $e->getMessage() . "</pre>";
     }
 });
+// Rota temporária para criar o link de storage (APAGAR DEPOIS!)
+Route::get('/criar-storage-link', function() {
+    try {
+        // Remove link antigo se existir para evitar erro
+        if (file_exists(public_path('storage'))) {
+            unlink(public_path('storage'));
+        }
+
+        // Cria o link correto
+        Artisan::call('storage:link');
+
+        return "<pre style='background:#d4edda; color:#155724; padding:15px; border-radius:5px; font-family: monospace;'>✅ Link de storage criado com sucesso!\n\n" . Artisan::output() . "</pre>";
+    } catch (\Exception $e) {
+        return "<pre style='background:#f8d7da; color:#721c24; padding:15px; border-radius:5px; font-family: monospace;'>❌ ERRO: " . $e->getMessage() . "</pre>";
+    }
+});
