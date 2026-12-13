@@ -21,3 +21,9 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Pastas do protótipo (não vão para produção)
+/backupsql
+/documentos-artefatos
+/prototipo
+

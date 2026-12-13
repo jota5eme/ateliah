@@ -26,7 +26,7 @@ Sistema de gestão para ateliês de costura: cadastro de clientes e funcionário
 - Busca global (Clientes + Trabalhos) pelo cabeçalho
 - Dashboard com indicadores do ateliê (trabalhos ativos, entregas próximas, recebido no mês)
 
-> Ver [docs/como-rodar.html](docs/como-rodar.html) para o guia completo de instalação em outra máquina (com ilustrações passo a passo), e [docs/ateliah-documentacao.html](docs/ateliah-documentacao.html) para a documentação técnica completa (arquitetura, modelo de domínio, diagramas de entidade-relacionamento/classes/casos de uso/sequência, requisitos e decisões técnicas).
+> Ver [docs/documento-visao.html](docs/documento-visao.html) para o Documento de Visão (problema, stakeholders, escopo e prioridades), [docs/ateliah-documentacao.html](docs/ateliah-documentacao.html) para a documentação técnica completa (arquitetura, modelo de domínio, diagramas de entidade-relacionamento/classes/casos de uso/sequência, requisitos e decisões técnicas), e [docs/como-rodar.html](docs/como-rodar.html) para o guia de instalação em outra máquina (com ilustrações passo a passo).
 
 ## Como rodar localmente
 
