@@ -79,7 +79,6 @@ class FuncionarioController extends Controller
 
         return view('funcionarios.detalhes', compact('funcionario'));
     }
-''
     public function edit(User $funcionario)
     {
         return view('funcionarios.editar_funcionarios', [
