@@ -1,17 +1,31 @@
 FROM php:8.2-cli
 
-# Instalar dependências do sistema e do PHP
+# Instalar dependências do sistema necessárias para compilar extensões do PHP
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libpq-dev \
     libpng-dev \
+    libjpeg-dev \
+    libwebp-dev \
+    libfreetype6-dev \
     libonig-dev \
     libxml2-dev \
-    zip
+    libzip-dev \
+    zip \
+    && rm -rf /var/lib/apt/lists/*
 
 # Instalar extensões necessárias do PHP
-RUN docker-php-ext-install pdo pdo_pgsql mbstring zip exif pcntl bcmath gd
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install -j$(nproc) \
+        pdo \
+        pdo_pgsql \
+        mbstring \
+        zip \
+        exif \
+        pcntl \
+        bcmath \
+        gd
 
 # Instalar o Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -26,8 +40,8 @@ COPY . /var/www
 RUN composer install --no-dev --optimize-autoloader
 
 # Ajustar permissões das pastas essenciais
-RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
-RUN chmod -R 775 /var/www/storage /var/www/bootstrap/cache
+RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache \
+    && chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
 # Expor a porta 80
 EXPOSE 80
