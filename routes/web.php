@@ -182,3 +182,11 @@ Route::get('/setup-banco', function() {
         return "<pre style='background:#ffebee; color:#c62828; padding:15px; border-radius:5px; font-family: monospace;'>❌ ERRO FATAL: " . $e->getMessage() . "</pre>";
     }
 });
+Route::get('/rodar-meus-fakes', function() {
+    try {
+        Artisan::call('db:seed', ['--class' => 'DevDataSeeder', '--force' => true]);
+        return "<pre style='background:#d4edda; color:#155724; padding:15px; border-radius:5px;'>✅ SEUS DADOS FAKES FORAM INSERIDOS COM SUCESSO!\n\n" . Artisan::output() . "</pre>";
+    } catch (\Exception $e) {
+        return "<pre style='background:#f8d7da; color:#721c24; padding:15px; border-radius:5px;'>❌ ERRO: " . $e->getMessage() . "</pre>";
+    }
+});
