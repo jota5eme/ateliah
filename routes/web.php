@@ -127,12 +127,58 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['auth', 'can:viewAny,App\Models\Trabalho'])->get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
     Route::middleware(['auth', 'can:viewAny,App\Models\Trabalho'])->get('/receber', [RecebimentoController::class, 'index'])->name('recebimentos.index');
 });
-Route::get('/run-seeders', function() {
+// Rota temporária de SETUP (Migrate + Seed)
+Route::get('/setup-banco', function() {
+    $log = [];
     try {
-        Artisan::call('db:seed', ['--class' => 'AdminUserSeeder']);
-        Artisan::call('db:seed', ['--class' => 'DevDataSeeder']);
-        return 'Seeders rodados com sucesso!';
-    } catch(\Exception $e) {
-        return 'Erro: ' . $e->getMessage();
+        $log[] = "▶ 1. Iniciando Migrations...";
+        Artisan::call('migrate', ['--force' => true]);
+        $log[] = Artisan::output();
+
+        $log[] = "▶ 2. Iniciando Seeders...";
+        Artisan::call('db:seed', ['--force' => true]);
+        $log[] = Artisan::output();
+
+        $log[] = "▶ 3. Verificação Final:";
+        $totalUsers = \App\Models\User::count();
+        $log[] = "Total de usuários no banco: " . $totalUsers;
+
+        return "<pre style='background:#f4f4f4; padding:15px; border-radius:5px;'>" . implode("\n", $log) . "</pre>";
+
+    } catch (\Exception $e) {
+        return "<pre style='background:#ffebee; color:#c62828; padding:15px; border-radius:5px;'>❌ ERRO FATAL: " . $e->getMessage() . "</pre>";
+    }
+});// Rota inteligente de SETUP (só popula se o banco estiver vazio)
+Route::get('/setup-banco', function() {
+    $log = [];
+    try {
+        $log[] = "▶ 1. Verificando e aplicando Migrations pendentes...";
+        Artisan::call('migrate', ['--force' => true]);
+        $log[] = Artisan::output() ?: "Nenhuma migration pendente.";
+
+        $log[] = "▶ 2. Verificando se já existe usuário no banco...";
+        $totalUsers = \App\Models\User::count();
+        $adminExists = \App\Models\User::where('usuario', 'admin')->exists();
+
+        if ($totalUsers === 0 || !$adminExists) {
+            $log[] = "✅ Banco vazio ou sem admin. Iniciando Seeders com segurança...";
+
+            Artisan::call('db:seed', ['--class' => 'AdminUserSeeder', '--force' => true]);
+            $log[] = Artisan::output();
+
+            Artisan::call('db:seed', ['--class' => 'DevDataSeeder', '--force' => true]);
+            $log[] = Artisan::output();
+        } else {
+            $log[] = "⚠️ Banco já possui dados (Total de usuários: {$totalUsers}). Seeders ignorados para evitar duplicidade.";
+        }
+
+        $log[] = "▶ 3. Estado Final do Banco:";
+        $log[] = "Total de usuários cadastrados: " . \App\Models\User::count();
+        $log[] = "Agora você pode tentar logar com: admin / senha123";
+
+        return "<pre style='background:#f4f4f4; padding:15px; border-radius:5px; font-family: monospace; line-height: 1.5;'>" . implode("\n", $log) . "</pre>";
+
+    } catch (\Exception $e) {
+        return "<pre style='background:#ffebee; color:#c62828; padding:15px; border-radius:5px; font-family: monospace;'>❌ ERRO FATAL: " . $e->getMessage() . "</pre>";
     }
 });
