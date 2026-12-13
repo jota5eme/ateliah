@@ -126,8 +126,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['auth', 'can:viewAny,App\Models\Trabalho'])->get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
     Route::middleware(['auth', 'can:viewAny,App\Models\Trabalho'])->get('/receber', [RecebimentoController::class, 'index'])->name('recebimentos.index');
-
-    // Rota temporária para rodar seeders (APAGAR DEPOIS!)
+});
 Route::get('/run-seeders', function() {
     try {
         Artisan::call('db:seed', ['--class' => 'AdminUserSeeder']);
@@ -136,6 +135,4 @@ Route::get('/run-seeders', function() {
     } catch(\Exception $e) {
         return 'Erro: ' . $e->getMessage();
     }
-});
-
 });
