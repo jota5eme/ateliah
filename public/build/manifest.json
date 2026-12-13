@@ -1,0 +1,58 @@
+{
+  "_wizard-peca-shared-CZdMoWWq.js": {
+    "file": "assets/wizard-peca-shared-CZdMoWWq.js",
+    "name": "wizard-peca-shared"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-BlqxB9d9.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/kanban.css": {
+    "file": "assets/kanban-CrZ-tnDP.css",
+    "src": "resources/css/kanban.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DYg0vBgd.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/pages/cliente-detalhes.js": {
+    "file": "assets/cliente-detalhes-6ngo42De.js",
+    "name": "cliente-detalhes",
+    "src": "resources/js/pages/cliente-detalhes.js",
+    "isEntry": true
+  },
+  "resources/js/pages/kanban-drag.js": {
+    "file": "assets/kanban-drag-D-vF4ovX.js",
+    "name": "kanban-drag",
+    "src": "resources/js/pages/kanban-drag.js",
+    "isEntry": true
+  },
+  "resources/js/pages/login.js": {
+    "file": "assets/login-BFlThHWV.js",
+    "name": "login",
+    "src": "resources/js/pages/login.js",
+    "isEntry": true
+  },
+  "resources/js/pages/trabalho-cadastrar.js": {
+    "file": "assets/trabalho-cadastrar-Cf-FVEkb.js",
+    "name": "trabalho-cadastrar",
+    "src": "resources/js/pages/trabalho-cadastrar.js",
+    "isEntry": true,
+    "imports": [
+      "_wizard-peca-shared-CZdMoWWq.js"
+    ]
+  },
+  "resources/js/pages/trabalho-editar.js": {
+    "file": "assets/trabalho-editar-Cv75DAdp.js",
+    "name": "trabalho-editar",
+    "src": "resources/js/pages/trabalho-editar.js",
+    "isEntry": true,
+    "imports": [
+      "_wizard-peca-shared-CZdMoWWq.js"
+    ]
+  }
+}

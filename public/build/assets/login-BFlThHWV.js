@@ -1,0 +1,1 @@
+const o=document.getElementById("toggle-password"),s=document.getElementById("password"),t=document.getElementById("toggle-password-icon");o.addEventListener("click",function(){const e=s.type==="password";s.type=e?"text":"password",t.classList.toggle("fa-eye"),t.classList.toggle("fa-eye-slash")});
