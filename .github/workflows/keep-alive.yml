@@ -1,9 +1,0 @@
-name: Keep Alive
-on:
-  schedule:
-    - cron: '*/10 * * * *'
-jobs:
-  ping:
-    runs-on: ubuntu-latest
-    steps:
-      - run: curl -s --max-time 90 https://ateliah.onrender.com > /dev/null   
